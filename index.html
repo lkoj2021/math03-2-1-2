@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2-1 點、直線與圓之間的位置關係 - lkoj 老師互動教案</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 
+      *** lkoj 老師說明：***
+      - 修正：將 xintegrity 改回 integrity，修復 KaTeX 載入失敗問題。
+      - 檔案現在同時載入 KaTeX (用於 2-5 節) 和 MathJax (用於 第 1 節)
+    -->
+
+    <!-- KaTeX (渲染 LaTeX 數學公式 - 用於 2-5 節) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIU0KOVEMmg9fzsidHFryQeIO8KYUx0Aihz0GzVAFdBgoXEVKGOQf1qN" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzccM/2CqUaNmkyghNWUYz4MUPwgmpUeGqF" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURPlJSzFGFgMFXTzPNU1lQ4KBRNLFGKnQjXuMpiUEL" crossorigin="anonymous"></script>
+    
+    <!-- MathJax (渲染 LaTeX 數學公式 - 用於 第 1 節) -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- 引入 Noto Sans TC 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 原有的 2-5 節樣式 --- */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f0f4f8; /* 柔和的背景色 */
+        }
+        /* KaTeX 輔助閱讀文字樣式 */
+        .katex-reader {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            speak: never;
+            user-select: none;
+        }
+        /* Tab 導覽列樣式 */
+        .tab-button {
+            padding: 10px 16px;
+            cursor: pointer;
+            border-bottom: 4px solid transparent;
+            color: #4a5568; /* 預設文字顏色 */
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .tab-button.active {
+            color: #2b6cb0; /* 藍色 */
+            border-bottom-color: #2b6cb0;
+            font-weight: 700;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* 舊版 SVG 互動教具樣式 (用於 2-5 節) */
+        .svg-button {
+            padding: 4px 10px;
+            font-size: 0.875rem; /* 14px */
+            border-radius: 9999px; /* 膠囊形狀 */
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .svg-hidden {
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        /* 距離滑桿樣式 (用於 第 2 節) */
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2b6cb0;
+            cursor: pointer;
+        }
+        .slider-thumb::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2b6cb0;
+            cursor: pointer;
+        }
+        /* 弦心距滑桿 (用於 第 4 節) */
+        .slider-thumb-chord::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px; border-radius: 50%; background: #10b981; cursor: pointer;
+        }
+        .slider-thumb-chord::-moz-range-thumb {
+            width: 20px; height: 20px; border-radius: 50%; background: #10b981; cursor: pointer;
+        }
+        /* 舊版名詞配對 (已刪除，但保留樣式以防萬一) */
+        .term-item {
+            cursor: grab; padding: 6px 10px; background-color: #ffffff;
+            border: 1px solid #d1d5db; border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); transition: all 0.2s ease;
+        }
+        .term-item.dragging { cursor: grabbing; opacity: 0.5; }
+        .drop-zone { min-height: 40px; background-color: #f9fafb; border: 2px dashed #d1d5db; }
+        .drop-zone.hovered { background-color: #f0f9ff; border-color: #2b6cb0; }
+        .drop-zone.correct { background-color: #ecfdf5; border-color: #10b981; }
+        .drop-zone.incorrect { animation: shake-old 0.5s; background-color: #fef2f2; border-color: #ef4444; }
+        @keyframes shake-old {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); }
+        }
+
+        /* --- 新增：第 1 節的樣式 (來自新檔案) --- */
+        .btn-active {
+            background-color: #1d4ed8; /* blue-700 */
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 14px 0 rgba(0, 118, 255, 0.39);
+        }
+        .interactive-svg {
+            transition: all 0.3s ease-in-out;
+        }
+        #sector-cob { fill: #4f46e5; fill-opacity: 0.8; }
+        #segment-ad { fill: #3b82f6; fill-opacity: 0.8; }
+        #semicircle-fill-cbe { fill: #dcfce7; fill-opacity: 0.8; } /* 淺綠色 */
+        #diameter-ce { stroke: #4b5563; stroke-width: 1; stroke-dasharray: 2 2; }
+        #radius-oc { stroke: #dc2626; stroke-width: 1.5; }
+        #radius-ob { stroke: #dc2626; stroke-width: 1.5; }
+        #chord-ad { stroke: #1d4ed8; stroke-width: 1.5; }
+        #center-o { fill: #000; r: 1.5; }
+        #arc-cb, #arc-aec, #arc-semicircle-cbe {
+            fill: none;
+            stroke: transparent; /* 預設透明 */
+            stroke-width: 3; /* 預設寬度 (調細) */
+            stroke-linecap: round;
+        }
+        .initial-hidden-line {
+            stroke-opacity: 0 !important; /* 使用透明度來隱藏 */
+            stroke-dasharray: none !important;
+        }
+        .initial-hidden-fill {
+            fill-opacity: 0 !important; /* 使用透明度來隱藏 */
+            stroke-opacity: 0 !important;
+            stroke: transparent !important; /* 仍然需要這個來隱藏初始的透明邊框 */
+        }
+        .hl-line {
+            stroke-opacity: 1 !important;
+            stroke-width: 3 !important; /* User request: thinner lines */
+            stroke-dasharray: none !important;
+        }
+        .hl-arc {
+            stroke-opacity: 1 !important;
+            stroke-width: 3 !important; /* Match line width */
+        }
+        .hl-point {
+            fill: #f59e0b !important; /* 圓心點統一用黃色 */
+            r: 3 !important;
+        }
+        .hl-fill {
+            fill-opacity: 1 !important; /* 只顯示基礎填充色 (紅/藍/綠) */
+        }
+        .hl-color-blue  { stroke: #3b82f6 !important; } /* 亮藍色 */
+        .hl-color-green  { stroke: #22c55e !important; }
+        .hl-color-purple { stroke: #a855f7 !important; }
+        .hl-color-teal   { stroke: #14b8a6 !important; }
+        .arc {
+            position: relative;
+            display: inline-block;
+            white-space: nowrap; /* 確保 "AEC" 不會換行 */
+        }
+        .arc::before {
+            content: '⌒';
+            font-weight: bold;
+            position: absolute;
+            top: -0.45em; /* 調整到文字上方 (從 -0.6em 修改)，讓符號更靠近文字 */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2em; /* 讓弧形稍大 */
+            line-height: 1;
+            color: #1d4ed8; /* blue-700, 讓符號顏色和粗體字一致 */
+        }
+        .arc.long::before {
+            transform: translateX(-50%) scaleX(1.3); /* 稍微拉寬弧形 */
+        }
+        .initial-hidden-label {
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s 0.3s, opacity 0.3s ease-in-out; /* 隱藏時延遲 */
+        }
+        .visible-label {
+            visibility: visible;
+            opacity: 1;
+            transition: visibility 0s, opacity 0.3s ease-in-out; /* 顯示時無延遲 */
+        }
+        .quiz-option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option-btn.correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-700 */
+            transform: scale(1.02);
+        }
+        .quiz-option-btn.incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #b91c1c !important; /* red-700 */
+            transform: scale(1.02);
+        }
+        .quiz-option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .matching-term {
+            cursor: grab;
+            transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+        .matching-term:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: scale(1.03);
+        }
+        .matching-term.dragging {
+            opacity: 0.5;
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            cursor: grabbing;
+        }
+        .matching-definition {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .matching-definition.drag-over {
+            background-color: #ebf8ff; /* blue-100 */
+            border-color: #60a5fa; /* blue-400 */
+        }
+        .matching-definition.match-correct {
+            background-color: #f0fdf4; /* green-50 */
+            border-color: #22c55e; /* green-500 */
+            border-style: solid;
+        }
+        .matching-term.match-correct {
+            background-color: #dcfce7; /* green-100 */
+            border-color: #16a34a; /* green-700 */
+            cursor: not-allowed;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .matching-definition.match-incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-lg overflow-hidden">
+        <!-- 頁首 -->
+        <header class="bg-gray-800 text-white p-5 shadow-md">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold">
+                        <span class="text-blue-300">2-1</span> 點、直線與圓之間的位置關係
+                    </h1>
+                    <h2 class="text-lg md:text-xl text-gray-300">lkoj 老師互動教學網頁</h2>
+                </div>
+                <!-- 版本資訊 -->
+                <div class="text-right text-sm text-gray-400 hidden md:block">
+                    <p>設計者：lkoj</p>
+                    <p>版本號：v 1.0</p>
+                    <p>日期：20251029</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab 導覽列 -->
+        <nav class="flex flex-wrap justify-center bg-gray-100 border-b-2 border-gray-300">
+            <button class="tab-button active" data-tab="1">第 1 節</button>
+            <button class="tab-button" data-tab="2">第 2 節</button>
+            <button class="tab-button" data-tab="3">第 3 節</button>
+            <button class="tab-button" data-tab="4">第 4 節</button>
+            <button class="tab-button" data-tab="5">第 5 節</button>
+        </nav>
+
+        <!-- 內容區域 -->
+        <main class="p-4 md:p-8">
+
+            <!-- === 第 1 節 (新版內容) === -->
+            <div id="tab-1" class="tab-content active space-y-6">
+                <!-- *** lkoj 老師說明：以下是您提供的全新第 1 節內容 *** -->
+                
+                <!-- 主內容容器 -->
+                <div class="container mx-auto max-w-6xl bg-white rounded-2xl overflow-hidden">
+                    <div class="flex flex-col md:flex-row">
+                        
+                        <!-- 左側：SVG 披薩圖 -->
+                        <div class="w-full md:w-1/2 p-6 sm:p-8 bg-gray-50 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full max-w-md" id="pizza-svg" role="img" aria-labelledby="svg-title">
+                                <title id="svg-title">一個圓形的圖解，標示著圓心O、半徑OC、直徑CE、弦AD、扇形COB和弓形AD。</title>
+                                
+                                <!-- 扇形 - COB --><path id="sector-cob" class="interactive-svg initial-hidden-fill" d="M 50,50 L 50,10 A 40,40 0 0 1 90,50 Z" />
+                                <!-- 弓形 - AD --><path id="segment-ad" class="interactive-svg initial-hidden-fill" d="M 19,25 A 40,40 0 0 1 81,25 L 19 25 Z" />
+                                <path id="semicircle-fill-cbe" class="interactive-svg initial-hidden-fill" d="M 90,50 A 40,40 0 0 1 10,50 L 90,50 Z" />
+    
+    
+                                <!-- 圓形 (披薩) --><circle cx="50" cy="50" r="40" fill="none" stroke="#f97316" stroke-width="1.5" />
+                                
+                                <!-- 線條 --><!-- 直徑 CE --><line id="diameter-ce" class="interactive-svg" x1="10" y1="50" x2="90" y2="50" />
+                                <!-- 半徑 OC (紅色) --><line id="radius-oc" class="interactive-svg initial-hidden-line" x1="50" y1="50" x2="90" y2="50" />
+                                <!-- 半徑 OB (紅色) --><line id="radius-ob" class="interactive-svg initial-hidden-line" x1="50" y1="50" x2="50" y2="10" />
+                                <!-- 弦 AD (藍色) --><line id="chord-ad" class="interactive-svg initial-hidden-line" x1="19" y1="25" x2="81" y2="25" />
+    
+                                <!-- 隱藏的弧形路徑 (用於高亮) --><!-- 劣弧 CB --><path id="arc-cb" class="interactive-svg" d="M 50,10 A 40,40 0 0 1 90,50" />
+                                <!-- 優弧 AEC --><path id="arc-aec" class="interactive-svg" d="M 19,25 A 40,40 0 1 0 90,50" />
+                                <!-- 圓心角的小弧形 --><path id="angle-arc-cob" class="interactive-svg initial-hidden-line" d="M 60,50 A 10,10 0 0 0 50,40" stroke-width="1.5" fill="none" />
+                                <!-- 新增：半圓弧 (CBE) --><path id="arc-semicircle-cbe" class="interactive-svg initial-hidden-line" d="M 90,50 A 40,40 0 0 1 10,50" stroke-width="3" fill="none" />
+    
+    
+                                <!-- 點 --><circle id="center-o" class="interactive-svg" cx="50" cy="50" r="1.5" /> <!-- O --><circle cx="90" cy="50" r="1" fill="#000" />    <!-- C --><circle cx="10" cy="50" r="1" fill="#000" />    <!-- E --><circle cx="50" cy="10" r="1" fill="#000" />    <!-- B --><circle cx="19" cy="25" r="1" fill="#000" />    <!-- A --><circle cx="81" cy="25" r="1" fill="#000" />    <!-- D -->
+                                <!-- 標籤 --><text x="48" y="56" font-size="5" fill="#000" font-weight="bold">O</text>
+                                <text x="93" y="52" font-size="5" fill="#000" font-weight="bold">C</text>
+                                <text x="4" y="52" font-size="5" fill="#000" font-weight="bold">E</text>
+                                <text x="48" y="7" font-size="5" fill="#000" font-weight="bold">B</text>
+                                <text x="13" y="24" font-size="5" fill="#000" font-weight="bold">A</text>
+                                <text x="84" y="24" font-size="5" fill="#000" font-weight="bold">D</text>
+    
+                                <!-- 動態文字標籤容器 (預設隱藏) --><g id="dynamic-labels-group">
+                                    <text id="label-sector-cob" class="initial-hidden-label" x="73" y="27" font-size="5" fill="#3730a3" font-weight="bold" transform="rotate(45 70 25)">扇形</text>
+                                    <text id="label-segment-ad" class="initial-hidden-label" x="43" y="23" font-size="5" fill="#1e3a8a" font-weight="bold">弓形</text>
+                                    <text id="label-arc-cb" class="initial-hidden-label" x="65" y="10" font-size="4" fill="#6b7280">劣弧CB</text>
+                                    <text id="label-arc-aec" class="initial-hidden-label" x="18" y="60" font-size="4" fill="#6b7280">優弧AEC</text>
+                                    <text id="label-radius-oc" class="initial-hidden-label" x="70" y="55" font-size="4" fill="#3b82f6">半徑</text>
+                                    <text id="label-diameter-ce" class="initial-hidden-label" x="45" y="45" font-size="4" fill="#3b82f6">直徑</text>
+                                    <text id="label-chord-ad" class="initial-hidden-label" x="45" y="30" font-size="4" fill="#22c55e">弦</text>
+                                    <text id="label-center-o" class="initial-hidden-label" x="55" y="53" font-size="4" fill="#f59e0b">圓心</text>
+                                    <text id="label-angle-cob" class="initial-hidden-label" x="55" y="25" font-size="4" fill="#0f766e">圓心角</text>
+                                    <text id="label-semicircle" class="initial-hidden-label" x="45" y="15" font-size="4" fill="#16a34a">半圓</text>
+                                </g>
+                            </svg>
+                        </div>
+    
+                        <!-- 右側：互動內容 -->
+                        <div class="w-full md:w-1/2 p-6 sm:p-8 flex flex-col">
+                            <div id="learning-container">
+                                <h1 class="text-3xl font-bold text-gray-800 mb-2">圓的概念</h1>
+                                <p class="text-lg text-gray-600 mb-6">觀察左方的披薩圖，點擊下方的按鈕來學習不同部位的名稱：</p>
+                                
+                                <!-- 按鈕容器 -->
+                                <div id="button-container" class="flex flex-wrap gap-2 mb-6">
+                                    <!-- 按鈕將由 JavaScript 動態生成 -->
+                                </div>
+    
+                                <!-- 內容顯示區域 -->
+                                <div id="content-display" class="bg-gray-100 p-6 rounded-lg min-h-[250px] transition-all duration-300 shadow-inner">
+                                    <p class="text-gray-500 text-lg">請點選一個按鈕來查看說明。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <!-- 選擇題測驗區域 -->
+                    <div id="quiz-section" class="p-6 sm:p-8 border-t border-gray-200">
+                        <button id="start-quiz-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105">
+                            開始選擇題測驗
+                        </button>
+    
+                        <!-- 測驗容器 (預設隱藏) -->
+                        <div id="quiz-container" class="hidden mt-6">
+                            <h2 id="quiz-question" class="text-2xl font-bold text-gray-800 mb-6"></h2>
+                            <div id="quiz-options" class="flex flex-col gap-3">
+                                <!-- 選項按鈕將由 JavaScript 動態生成 -->
+                            </div>
+                            <div id="quiz-feedback" class="mt-4 text-lg font-medium"></div>
+                            <!-- 按鈕群組 -->
+                            <div class="flex flex-col sm:flex-row gap-4 mt-6">
+                                <button id="quiz-back-to-start-btn" class="w-full sm:w-1/2 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg shadow transition-all duration-300">
+                                    回到第一題
+                                </button>
+                                <button id="quiz-next-btn" class="hidden w-full sm:w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-all duration-300">
+                                    下一題
+                                </button>
+                            </div>
+                        </div>
+    
+                        <!-- 測驗結果 (預設隱藏) -->
+                        <div id="quiz-results" class="hidden mt-6 text-center">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">測驗完成！</h2>
+                            <p id="quiz-score" class="text-2xl text-gray-700 mb-6"></p>
+                            <button id="quiz-restart-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-all duration-300">
+                                重新開始測驗
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 配對遊戲區域 -->
+                    <div id="matching-game-section" class="p-6 sm:p-8 border-t border-gray-200 bg-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">配對測驗</h2>
+                        <p class="text-center text-gray-600 mb-6">請將左側的「名詞」拖曳到右側相對應的「說明」方框中。</p>
+                        
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <!-- 左側：可拖曳的名詞 -->
+                            <div id="matching-terms" class="w-full md:w-1/3 space-y-3">
+                                <!-- 名詞卡片將由 JavaScript 動態生成 -->
+                            </div>
+                            <!-- 右側：放置的說明 -->
+                            <div id="matching-definitions" class="w-full md:w-2/3 space-y-3">
+                                <!-- 說明框將由 JavaScript 動態生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 遊戲勝利訊息 -->
+                        <div id="matching-win-msg" class="hidden mt-6 p-4 bg-green-100 border border-green-400 text-green-800 rounded-lg text-center font-bold text-lg">
+                            太棒了！您已完成所有配對！
+                        </div>
+    
+                        <!-- 重設按鈕 -->
+                        <button id="matching-restart-btn" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-all duration-300">
+                            重設配對遊戲
+                        </button>
+                    </div>
+    
+                    <!-- 計算練習題區塊 -->
+                    <div id="math-problems-section" class="p-6 sm:p-8 border-t border-gray-200">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-8 text-center">計算練習題</h2>
+                        
+                        <div class="grid grid-cols-1 gap-8">
+                            <!-- 題目卡片 1: 例題3 -->
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                                <h3 class="text-xl font-bold text-blue-700 mb-4">例題3：求弧長、扇形周長和面積</h3>
+                                <div class="flex flex-col sm:flex-row gap-4 items-center mb-4">
+                                    <div class="flex-1">
+                                        <p class="text-gray-700 mb-2">如右圖，圓 O 的半徑為 <strong>10</strong> 公分，圓心角 $\angle AOB = 60^\circ$ (讀作：角 AOB 等於 60 度)，則：</p>
+                                        <ol class="list-decimal list-inside space-y-2 text-gray-800">
+                                            <li><span class="arc">AB</span> 的長度為多少公分？</li>
+                                            <li>扇形 AOB 的周長為多少公分？</li>
+                                            <li>扇形 AOB 的面積為多少平方公分？</li>
+                                        </ol>
+                                    </div>
+                                    <div class="flex-shrink-0 w-32 h-32">
+                                         <svg viewBox="0 0 100 100">
+                                             <circle cx="50" cy="50" r="40" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1"/>
+                                             <path d="M 50 50 L 90 50 A 40 40 0 0 0 70 15.36 Z" fill="#7dd3fc" />
+                                             <text x="48" y="56" font-size="5" fill="#000" font-weight="bold">O</text>
+                                             <text x="93" y="52" font-size="5" fill="#000" font-weight="bold">A</text>
+                                             <text x="68" y="12" font-size="5" fill="#000" font-weight="bold">B</text>
+                                             <text x="55" y="45" font-size="5" fill="#c2410c">60°</text>
+                                             <text x="70" y="35" font-size="5" fill="#000">10</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <button class="toggle-canvas-btn w-full mt-4 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2 px-4 rounded-lg transition">
+                                    開啟計算紙
+                                </button>
+                                <div class="canvas-container hidden mt-4 border border-gray-300 rounded-lg overflow-hidden">
+                                    <canvas class="w-full h-80 bg-white cursor-crosshair"></canvas>
+                                    <button class="clear-canvas-btn w-full bg-gray-600 hover:bg-gray-700 text-white text-sm py-1 px-3">
+                                        清除計算
+                                    </button>
+                                </div>
+    
+                                <button class="toggle-answer-btn w-full mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition">顯示答案</button>
+                                <div class="answer-content hidden mt-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                    <p><strong>解：</strong></p>
+                                    <ol class="list-decimal list-inside space-y-3">
+                                        <li><strong>弧長：</strong> $\text{弧長} = 2\pi r \times \frac{x^\circ}{360^\circ} = 2\pi(10) \times \frac{60}{360} = 20\pi \times \frac{1}{6} = \frac{10}{3}\pi \text{ (公分)}$</li>
+                                        <li><strong>周長：</strong> $\text{周長} = \text{弧長} + 2r = \frac{10}{3}\pi + 2(10) = \frac{10}{3}\pi + 20 \text{ (公分)}$</li>
+                                        <li><strong>面積：</strong> $\text{面積} = \pi r^2 \times \frac{x^\circ}{360^\circ} = \pi(10)^2 \times \frac{60}{360} = 100\pi \times \frac{1}{6} = \frac{50}{3}\pi \text{ (平方公分)}$</li>
+                                    </ol>
+                                </div>
+                            </div>
+    
+                            <!-- 題目卡片 2: 自我練習3 -->
+                             <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                                <h3 class="text-xl font-bold text-purple-700 mb-4">自我練習3：求弧長、扇形周長和面積</h3>
+                                <div class="flex flex-col sm:flex-row gap-4 items-center mb-4">
+                                    <div class="flex-1">
+                                        <p class="text-gray-700 mb-2">如右圖，圓 O 的半徑為 <strong>8</strong> 公分，圓心角 $\angle COD = 135^\circ$ (讀作：角 COD 等於 135 度)，則：</p>
+                                        <ol class="list-decimal list-inside space-y-2 text-gray-800">
+                                            <li><span class="arc">CD</span> 的長度為多少公分？</li>
+                                            <li>扇形 COD 的周長為多少公分？</li>
+                                            <li>扇形 COD 的面積為多少平方公分？</li>
+                                        </ol>
+                                    </div>
+                                     <div class="flex-shrink-0 w-32 h-32">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle cx="50" cy="50" r="40" fill="#f3e8ff" stroke="#a855f7" stroke-width="1"/>
+                                            <!-- 135 degrees is 3/8 of a circle -->
+                                            <path d="M 50 50 L 90 50 A 40 40 0 0 0 21.72 21.72 Z" fill="#d8b4fe" />
+                                            <text x="48" y="56" font-size="5" fill="#000" font-weight="bold">O</text>
+                                            <text x="93" y="52" font-size="5" fill="#000" font-weight="bold">C</text>
+                                            <text x="15" y="20" font-size="5" fill="#000" font-weight="bold">D</text>
+                                            <text x="50" y="45" font-size="5" fill="#7e22ce">135°</text>
+                                            <text x="70" y="35" font-size="5" fill="#000">8</text>
+                                        </svg>
+                                    </div>
+                                </div>
+    
+                                <button class="toggle-canvas-btn w-full mt-4 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2 px-4 rounded-lg transition">
+                                    開啟計算紙
+                                </button>
+                                <div class="canvas-container hidden mt-4 border border-gray-300 rounded-lg overflow-hidden">
+                                    <canvas class="w-full h-80 bg-white cursor-crosshair"></canvas>
+                                    <button class="clear-canvas-btn w-full bg-gray-600 hover:bg-gray-700 text-white text-sm py-1 px-3">
+                                        清除計算
+                                    </button>
+                                </div>
+    
+                                <button class="toggle-answer-btn w-full mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition">顯示答案</button>
+                                <div class="answer-content hidden mt-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                      <p><strong>解：</strong></p>
+                                      <ol class="list-decimal list-inside space-y-3">
+                                         <li><strong>弧長：</strong> $2\pi(8) \times \frac{135}{360} = 16\pi \times \frac{3}{8} = 6\pi \text{ (公分)}$</li>
+                                         <li><strong>周長：</strong> $6\pi + 2(8) = 6\pi + 16 \text{ (公分)}$</li>
+                                         <li><strong>面積：</strong> $\pi(8)^2 \times \frac{135}{360} = 64\pi \times \frac{3}{8} = 24\pi \text{ (平方公分)}$</li>
+                                     </ol>
+                                </div>
+                            </div>
+    
+                            <!-- 題目卡片 3: 例題4 -->
+                             <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                                <h3 class="text-xl font-bold text-blue-700 mb-4">例題4：已知扇形面積或弧長求圓心角</h3>
+                                <ol class="list-decimal list-inside space-y-4 text-gray-800">
+                                    <li>已知一扇形的面積為 <strong>48π</strong> 平方公分，半徑為 <strong>12</strong> 公分，求此扇形的圓心角。</li>
+                                    <li>已知半徑為 <strong>15</strong> 公分的圓中，有一弧長為 <strong>5π</strong> 公分，求此弧所對應的圓心角。</li>
+                                </ol>
+    
+                                <button class="toggle-canvas-btn w-full mt-4 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2 px-4 rounded-lg transition">
+                                    開啟計算紙
+                                </button>
+                                <div class="canvas-container hidden mt-4 border border-gray-300 rounded-lg overflow-hidden">
+                                    <canvas class="w-full h-80 bg-white cursor-crosshair"></canvas>
+                                    <button class="clear-canvas-btn w-full bg-gray-600 hover:bg-gray-700 text-white text-sm py-1 px-3">
+                                        清除計算
+                                    </button>
+                                </div>
+    
+                                <button class="toggle-answer-btn w-full mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition">顯示答案</button>
+                                <div class="answer-content hidden mt-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                    <p><strong>解：</strong></p>
+                                    <ol class="list-decimal list-inside space-y-3">
+                                        <li>設圓心角為 $x^\circ$。 $\pi (12)^2 \times \frac{x}{360} = 48\pi$  \[ 144\pi \times \frac{x}{360} = 48\pi \] \[ x = 48 \times \frac{360}{144} = 120 \] <strong>答：120°</strong></li>
+                                        <li>設圓心角為 $y^\circ$。 $2\pi (15) \times \frac{y}{360} = 5\pi$  \[ 30\pi \times \frac{y}{360} = 5\pi \] \[ y = 5 \times \frac{360}{30} = 60 \] <strong>答：60°</strong></li>
+                                    </ol>
+                                </div>
+                            </div>
+    
+                            <!-- 題目卡片 4: 自我練習4 -->
+                             <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                                <h3 class="text-xl font-bold text-purple-700 mb-4">自我練習4：已知扇形面積或弧長求圓心角</h3>
+                                  <ol class="list-decimal list-inside space-y-4 text-gray-800">
+                                    <li>已知一扇形的面積為 <strong>2π</strong> 平方公分，半徑為 <strong>4</strong> 公分，求此扇形的圓心角。</li>
+                                    <li>已知半徑為 <strong>9</strong> 公分的圓中，有一弧長為 <strong>2π</strong> 公分，求此弧所對應的圓心角。</li>
+                                </ol>
+    
+                                <button class="toggle-canvas-btn w-full mt-4 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2 px-4 rounded-lg transition">
+                                    開啟計算紙
+                                </button>
+                                <div class="canvas-container hidden mt-4 border border-gray-300 rounded-lg overflow-hidden">
+                                    <canvas class="w-full h-80 bg-white cursor-crosshair"></canvas>
+                                    <button class="clear-canvas-btn w-full bg-gray-600 hover:bg-gray-700 text-white text-sm py-1 px-3">
+                                        清除計算
+                                    </button>
+                                </div>
+    
+                                <button class="toggle-answer-btn w-full mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition">顯示答案</button>
+                                <div class="answer-content hidden mt-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                    <p><strong>解：</strong></p>
+                                    <ol class="list-decimal list-inside space-y-3">
+                                        <li>設圓心角為 $x^\circ$。 $\pi (4)^2 \times \frac{x}{360} = 2\pi$  \[ 16\pi \times \frac{x}{360} = 2\pi \] \[ x = 2 \times \frac{360}{16} = 45 \] <strong>答：45°</strong></li>
+                                         <li>設圓心角為 $y^\circ$。 $2\pi (9) \times \frac{y}{360} = 2\pi$  \[ 18\pi \times \frac{y}{360} = 2\pi \] \[ y = 2 \times \frac{360}{18} = 40 \] <strong>答：40°</strong></li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                </div>
+            </div>
+
+            <!-- === 第 2 節 (舊版內容) === -->
+            <div id="tab-2" class="tab-content space-y-6">
+                <h3 class="text-2xl font-bold text-gray-800 border-l-4 border-blue-600 pl-3">
+                    第 2 節：你我「之間」的距離
+                    <span class="text-lg font-normal text-gray-600 block">(P.92-P.96)</span>
+                </h3>
+                
+                <!-- 第一部份：引起動機 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第一部份：引起動機 (P.92)</h4>
+                    
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <!-- 生活實例 (左側) -->
+                        <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="text-lg font-semibold text-blue-800">生活實例：防疫安全距離</h4>
+                            <p class="text-sm text-gray-600">你(圓心 $O$ (讀作：O))是確診者，安全距離(半徑 $r$ (讀作：r))是 3 公尺。</p>
+                            
+                            <svg id="safetyDistanceSvg" viewBox="0 0 200 100" class="w-full h-auto max-w-sm mx-auto my-2" aria-labelledby="distanceTitle" role="img">
+                                <title id="distanceTitle">防疫距離示意圖</title>
+                                <!-- 圓心 O -->
+                                <circle cx="100" cy="50" r="3" fill="#ef4444"/>
+                                <text x="100" y="45" font-size="10" text-anchor="middle">O (你)</text>
+                                <!-- 安全距離 r=3 -->
+                                <circle cx="100" cy="50" r="30" fill="rgba(239, 68, 68, 0.1)" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 2"/>
+                                <text x="135" y="52" font-size="10" fill="#ef4444">r = 3</text>
+                                <!-- 點 A (圈內) -->
+                                <circle cx="80" cy="55" r="3" fill="#3b82f6"/>
+                                <text x="75" y="60" font-size="10" fill="#3b82f6">A</text>
+                                <line x1="100" y1="50" x2="80" y2="55" stroke="#3b82f6" stroke-width="1"/>
+                                <text x="88" y="48" font-size="10" fill="#3b82f6">OP=2 (圈內)</text>
+                                <!-- 點 B (圈上) -->
+                                <circle cx="100" cy="80" r="3" fill="#10b981"/>
+                                <text x="105" y="85" font-size="10" fill="#10b981">B</text>
+                                <line x1="100" y1="50" x2="100" y2="80" stroke="#10b981" stroke-width="1"/>
+                                <text x="105" y="70" font-size="10" fill="#10b981">OP=3 (線上)</text>
+                                <!-- 點 C (圈外) -->
+                                <circle cx="150" cy="60" r="3" fill="#6b7280"/>
+                                <text x="155" y="65" font-size="10" fill="#6b7280">C</text>
+                                <line x1="100" y1="50" x2="150" y2="60" stroke="#6b7280" stroke-width="1"/>
+                                <text x="120" y="45" font-size="10" fill="#6b7280">OP=5 (圈外)</text>
+                            </svg>
+                        </div>
+                        
+                        <!-- 圖表說明 (右側) -->
+                        <div class="w-full md:w-1/2">
+                            <h4 class="text-lg font-semibold text-blue-800">圖表說明 (P.92 表格)</h4>
+                            <p class="text-gray-700">點 $P$ (讀作：P) 與圓心 $O$ (讀作：O) 的距離為 $\overline{OP}$ (讀作：線段 OP)，半徑為 $r$ (讀作：r)：</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-800 mt-2">
+                                <li>
+                                    <span class="font-semibold text-blue-600">在圓內：</span>點 $A$ (讀作：A) $\to$ <span class="math-with-reader">$\overline{OP} < r$ (讀作：OP 小於 r)</span>
+                                </li>
+                                <li>
+                                    <span class="font-semibold text-green-600">在圓上：</span>點 $B$ (讀作：B) $\to$ <span class="math-with-reader">$\overline{OP} = r$ (讀作：OP 等於 r)</span>
+                                </li>
+                                <li>
+                                    <span class="font-semibold text-gray-600">在圓外：</span>點 $C$ (讀作：C) $\to$ <span class="math-with-reader">$\overline{OP} > r$ (讀作：OP 大於 r)</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二部份：核心教學活動 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第二部份：核心教學活動 (P.93-P.96)</h4>
+                    <div class="space-y-4">
+                        
+                        <!-- 活動一 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動一 (基礎概念建立 - 直線與圓) (P.93)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明：</strong> 「馬路與圓環」。圓 $O$ (讀作：O) 是圓環，直線 $L$ (讀作：L) 是馬路。$d$ (讀作：d) 是圓心到馬路的「垂直距離」。</p>
+                            
+                            <div class="flex flex-col md:flex-row gap-4 items-center">
+                                <!-- 左側：互動 SVG -->
+                                <div class="w-full md:w-1/2">
+                                    <svg id="lineDistanceSvg" viewBox="0 0 200 120" class="w-full h-auto max-w-xs mx-auto" aria-labelledby="lineDistanceTitle" role="img">
+                                        <title id="lineDistanceTitle">直線與圓的距離關係</title>
+                                        <!-- 圓 (半徑 r=30) -->
+                                        <circle cx="100" cy="60" r="30" fill="rgba(66, 153, 225, 0.2)" stroke="#2b6cb0" stroke-width="1.5"/>
+                                        <line x1="100" y1="60" x2="130" y2="60" stroke="#2b6cb0" stroke-width="1"/>
+                                        <text x="115" y="55" font-size="10" fill="#2b6cb0">r=30</text>
+                                        <!-- 直線 L (y=80, d=20) -->
+                                        <line id="svgLine" x1="0" y1="80" x2="200" y2="80" stroke="#ef4444" stroke-width="2"/>
+                                        <!-- 距離 d -->
+                                        <line id="svgLineD" x1="100" y1="60" x2="100" y2="80" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3"/>
+                                        <rect x="95" y="75" width="5" height="5" fill="#fff" stroke="#ef4444" stroke-width="1"/>
+                                        <text id="svgLineDText" x="105" y="75" font-size="10" fill="#ef4444">d=20</text>
+                                    </svg>
+                                </div>
+                                <!-- 右側：滑桿與練習 -->
+                                <div class="w-full md:w-1/2">
+                                    <label for="distanceSlider" class="text-gray-700">拖曳滑桿，改變 $d$ (讀作：d) 值 (半徑 $r=30$ (讀作：r 等於 30))</label>
+                                    <input id="distanceSlider" type="range" min="0" max="60" value="20" class="w-full slider-thumb">
+                                    <div id="distanceStatus" class="mt-2 text-lg font-bold text-center text-blue-800">
+                                        <!-- 狀態會由 JS 填入 -->
+                                    </div>
+                                    <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                                    <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                        <li>如果半徑 $r=5$ (讀作：r 等於 5)，$d=7$ (讀作：d 等於 7)，有幾個交點？</li>
+                                        <li>如果半徑 $r=5$ (讀作：r 等於 5)，$d=5$ (讀作：d 等於 5)，有幾個交點？</li>
+                                        <li>如果半徑 $r=5$ (讀作：r 等於 5)，$d=3$ (讀作：d 等於 3)，有幾個交點？</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 活動二 & 三 -->
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <!-- 活動二 -->
+                            <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-800">活動二 (概念深化 - 切線性質) (P.94)</h5>
+                                <p class="text-gray-700 mb-2"><strong>情境說明：</strong> 「切線的秘密」。為什麼 $d=r$ (讀作：d 等於 r) 時，剛好只碰到一點？</p>
+                                <p class="text-gray-700 font-medium">關鍵結論 (P.94 Key Point)：</p>
+                                <ul class="list-disc list-inside text-gray-800 mt-2">
+                                    <li>圓心 $O$ (讀作：O) 和切點 $P$ (讀作：P) 的連線（半徑），一定會「垂直」那條切線 $L$ (讀作：L)。</li>
+                                </ul>
+                                <h6 class="font-semibold text-gray-800 mt-4">練習題 (P.95 隨堂 1)：</h6>
+                                <p class="text-gray-700">直線 L 與圓有幾個交點？</p>
+                                <p class="text-gray-700">直線 M 與圓有幾個交點？</p>
+                                <p class="text-gray-700">直線 N 與圓有幾個交點？</p>
+                            </div>
+                            <!-- 活動三 -->
+                            <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-800">活動三 (概念應用 - 綜合判斷) (P.96)</h5>
+                                <p class="text-gray-700 mb-2"><strong>情境說明 (P.96 例 4)：</strong> 「分類遊戲」。圓的直徑是 15 (半徑 $r=7.5$ (讀作：r 等於 七點五))。$d$ (讀作：d) 分別是 15, 10, 7.5, 5。</p>
+                                <ul class="list-disc list-inside text-gray-800 mt-2">
+                                    <li>$d=15 \to 15 > 7.5 \to$ 不相交</li>
+                                    <li>$d=10 \to 10 > 7.5 \to$ 不相交</li>
+                                    <li>$d=7.5 \to 7.5 = 7.5 \to$ 相切 (切線)</li>
+                                    <li>$d=5 \to 5 < 7.5 \to$ 交於兩點 (割線)</li>
+                                </ul>
+                                <h6 class="font-semibold text-gray-800 mt-4">練習題 (P.96 隨堂)：</h6>
+                                <p class="text-gray-700">半徑 4， $L_1$ (讀作：L 一) (d=2) $\to$ 割線</p>
+                                <p class="text-gray-700">半徑 4， $L_4$ (讀作：L 四) (d=4) $\to$ 切線</p>
+                                <p class="text-gray-700">半徑 4， $L_5$ (讀作：L 五) (d=6) $\to$ 不相交</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三部份：例題自我挑戰 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第三部份：例題自我挑戰 (P.96)</h4>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
+                        <p class="text-gray-700">(P.96 例 4) 已知圓 $O$ (讀作：圓 O) 的直徑為 15 公分，而圓心到直線 $N$ (讀作：N) 的距離為 7.5 公分，那麼直線 $N$ (讀作：N) 是圓 $O$ (讀作：O) 的：</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 割線</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 切線</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 不相交的線</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) 直徑</button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.96 随堂) ...以 $O$ (讀作：O) 點為圓心，半徑為 4 公分畫圓，則 $L_1$ (讀作：L 一) 是圓 $O$ (讀作：O) 的：</g>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 割線</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 切線</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 不相交的線</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第四部份：重點口訣 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第四部份：重點口訣</h4>
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg shadow-sm">
+                        <p class="text-lg font-bold">「距離 $d$ (讀作：d) 和半徑 $r$ (讀作：r) 比大小，大於 $r$ (讀作：r) 碰不到，等於 $r$ (讀作：r) 貼一點，小於 $r$ (讀作：r) 穿兩點。」</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- === 第 3 節 (舊版內容) === -->
+            <div id="tab-3" class="tab-content space-y-6">
+                <h3 class="text-2xl font-bold text-gray-800 border-l-4 border-blue-600 pl-3">
+                    第 3 節：切線的秘密 - 畢氏定理
+                    <span class="text-lg font-normal text-gray-600 block">(P.97-P.100)</span>
+                </h3>
+
+                <!-- 第一部份：引起動機 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第一部份：引起動機 (P.97)</h4>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <!-- 左側：圖表說明 -->
+                        <div class="w-full md:w-1/2">
+                            <h4 class="text-lg font-semibold text-blue-800">圖表說明 (P.97 圖)：找出關鍵直角！</h4>
+                            <p class="text-gray-700 mt-2"><strong>口訣：</strong>「半徑連切點，必定成直角。」</p>
+                            <p class="text-gray-700">這表示 <span class="math-with-reader">$OA \perp AB$ (讀作：線段 OA 垂直 線段 AB)</span>，所以 <span class="math-with-reader">$\angle OAB = 90^\circ$ (讀作：角 OAB 等於 90 度)</span>。</p>
+                            <h4 class="text-lg font-semibold text-blue-800 mt-4">備課用書範例 (P.97 例 5)</h4>
+                            <p class="text-gray-700">「畢氏定理啟動！」</p>
+                            <p class="text-gray-700"><span class="math-with-reader">$\triangle OAB$ (讀作：三角形 OAB)</span> 中：</p>
+                            <ul class="list-disc list-inside text-gray-800 mt-2 pl-4">
+                                <li>股：<span class="math-with-reader">$\overline{OA} = 5$ (讀作：線段 OA 等於 5)</span> (半徑)</li>
+                                <li>股：<span class="math-with-reader">$\overline{AB} = ?$ (讀作：線段 AB 等於 未知)</span> (切線段長)</li>
+                                <li>斜邊：<span class="math-with-reader">$\overline{OB} = 13$ (讀作：線段 OB 等於 13)</span></li>
+                            </ul>
+                            <p class="text-gray-700 mt-2"><span class="math-with-reader">$5^2 + \overline{AB}^2 = 13^2$ (讀作：五平方 加 線段 AB 平方 等於 十三平方)</span></p>
+                            <p class="text-blue-800 font-bold text-lg"><span class="math-with-reader">$\overline{AB} = 12$ (讀作：線段 AB 等於 12)</span></p>
+                        </div>
+                        <!-- 右側：互動 SVG -->
+                        <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="text-lg font-semibold text-blue-800">畢氏定理透視器</h4>
+                            <svg id="tangentSvg" viewBox="0 0 150 100" class="w-full h-auto max-w-xs mx-auto my-2" aria-labelledby="tangentTitle" role="img">
+                                <title id="tangentTitle">切線畢氏定理示意圖</title>
+                                <!-- 圓 O -->
+                                <circle cx="50" cy="50" r="30" fill="rgba(219, 234, 254, 1)" stroke="#2563eb" stroke-width="1.5"/>
+                                <circle cx="50" cy="50" r="2" fill="#000"/>
+                                <text x="53" y="50" font-size="10">O</text>
+                                <!-- 切線 AB -->
+                                <line x1="50" y1="80" x2="130" y2="80" stroke="#000" stroke-width="2"/>
+                                <text x="48" y="90" font-size="10">A</text>
+                                <text x="132" y="90" font-size="10">B</text>
+                                <!-- 標示數字 -->
+                                <text x="135" y="65" font-size="10" fill="#c026d3">13</text>
+                                <text x="35" y="65" font-size="10" fill="#c026d3">5</text>
+                                <text x="90" y="75" font-size="10" fill="#c026d3">12</text>
+                                <!-- 輔助線 (預設隱藏) -->
+                                <!-- 半徑 OA -->
+                                <line id="tangent-oa" class="svg-hidden" x1="50" y1="50" x2="50" y2="80" stroke="#ef4444" stroke-width="2"/>
+                                <!-- 斜邊 OB -->
+                                <line id="tangent-ob" class="svg-hidden" x1="50" y1="50" x2="130" y2="80" stroke="#10b981" stroke-width="2"/>
+                                <!-- 直角符號 -->
+                                <rect id="tangent-angle" class="svg-hidden" x="45" y="75" width="5" height="5" stroke="#ef4444" stroke-width="1" fill="none"/>
+                            </svg>
+                            <div class="flex flex-wrap gap-2 justify-center mt-2">
+                                <button class="svg-button bg-red-500 hover:bg-red-600" data-target="tangent-oa">顯示 半徑 (OA)</button>
+                                <button class="svg-button bg-green-500 hover:bg-green-600" data-target="tangent-ob">顯示 斜邊 (OB)</button>
+                                <button class="svg-button bg-yellow-400 hover:bg-yellow-500 text-black" data-target="tangent-angle">顯示 直角</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二部份：核心教學活動 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第二部份：核心教學活動 (P.98-P.100)</h4>
+                    <div class="space-y-4">
+                        <!-- 活動一 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動一 (基礎概念建立 - 兩條切線) (P.98)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明：</strong> 「冰淇淋甜筒」。點 $P$ (讀作：P) 是甜筒尖，圓 $O$ (讀作：O) 是冰淇淋。$\overline{PA}$ (讀作：線段 PA) 和 $\overline{PB}$ (讀作：線段 PB) 是貼著冰淇淋的兩側。</p>
+                            <p class="text-gray-700 font-medium">關鍵結論 (P.98 Key Point)：「甜筒兩邊一樣長」</p>
+                            <ul class="list-disc list-inside text-gray-800 mt-2">
+                                <li><span class="math-with-reader">$\overline{PA} = \overline{PB}$ (讀作：線段 PA 等於 線段 PB)</span> (因為 <span class="math-with-reader">$\triangle OAP \cong \triangle OBP$ (讀作：三角形 OAP 全等於 三角形 OBP)</span>)</li>
+                                <li><span class="math-with-reader">$\overline{PO}$ (讀作：線段 PO)</span> 平分 <span class="math-with-reader">$\angle APB$ (讀作：角 APB)</span>。</li>
+                            </ul>
+                            <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                            <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                <li>如果 <span class="math-with-reader">$\overline{PA} = 10$ (讀作：線段 PA 等於 10)</span>，那 <span class="math-with-reader">$\overline{PB}$ (讀作：線段 PB)</span> =？</li>
+                                <li>如果 <span class="math-with-reader">$\angle APO = 25^\circ$ (讀作：角 APO 等於 25 度)</span>，那 <span class="math-with-reader">$\angle BPO$ (讀作：角 BPO)</span> =？</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- 活動二 & 三 -->
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-800">活動二 (概念深化 - 30-60-90 三角形) (P.99)</h5>
+                                <p class="text-gray-700 mb-2"><strong>情境說明 (P.99 例 6)：</strong> <span class="math-with-reader">$\triangle OPM$ (讀作：三角形 OPM)</span> 中，<span class="math-with-reader">$\angle OMP = 90^\circ$ (讀作：角 OMP 等於 90 度)</span>，<span class="math-with-reader">$\overline{OM} = 5$ (讀作：線段 OM 等於 5)</span>，<span class="math-with-reader">$\angle MOP = 60^\circ$ (讀作：角 MOP 等於 60 度)</span>。</p>
+                                <p class="text-gray-700">$\to$ 邊長比 <span class="math-with-reader">$1 : \sqrt{3} : 2$ (讀作：一 比 根號三 比 二)</span>。</p>
+                                <p class="text-gray-700"><span class="math-with-reader">$\overline{PM} = 5\sqrt{3}$ (讀作：線段 PM 等於 五根號三)</span>。</p>
+                                <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                                <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                    <li>(P.99 例 6 (2)) <span class="math-with-reader">$\angle MPN$ (讀作：角 MPN)</span> 是幾度？(<span class="math-with-reader">$30 \times 2 = 60^\circ$ (讀作：三十 乘 二 等於 六十度)</span>)</li>
+                                    <li>(P.99 例 6 (3) Hint) <span class="math-with-reader">$\triangle PMN$ (讀作：三角形 PMN)</span> 是什麼三角形？(正三角形)</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-800">活動三 (概念應用 - 求 MN 長) (P.100)</h5>
+                                <p class="text-gray-700 mb-2"><strong>情境說明 (P.100 隨堂)：</strong> 已知 <span class="math-with-reader">$\overline{PM} = 12$ (讀作：線段 PM 等於 12)</span>，<span class="math-with-reader">$\overline{OM} = 9$ (讀作：線段 OM 等於 9)</span>。</p>
+                                <p class="text-gray-700 font-medium">互動實作：「面積法」</p>
+                                <ol class="list-decimal list-inside text-gray-700 space-y-1 pl-4 text-sm">
+                                    <li>(畢氏) <span class="math-with-reader">$\overline{OP} = \sqrt{9^2 + 12^2} = 15$ (讀作：線段 OP 等於 根號 九平方 加 十二平方 等於 十五)</span>。</li>
+                                    <li>(面積) <span class="math-with-reader">$\frac{1}{2} \times 9 \times 12 = 54$ (讀作：二分之一 乘 九 乘 十二 等於 五十四)</span>。</li>
+                                    <li>(面積) <span class="math-with-reader">$\frac{1}{2} \times 15 \times \overline{MR} = 54$ (讀作：二分之一 乘 十五 乘 線段 MR 等於 五十四)</span>。</li>
+                                    <li><span class="math-with-reader">$\overline{MR} = \frac{36}{5}$ (讀作：線段 MR 等于 五分之三十六)</span>。<span class="math-with-reader">$\overline{MN} = \frac{72}{5}$ (讀作：線段 MN 等于 五分之七十二)</span>。</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三部份：例題自我挑戰 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第三部份：例題自我挑戰 (P.97-P.100)</h4>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
+                        <p class="text-gray-700">(P.97 隨堂) 如右圖，直線 $CD$ (讀作：CD) 切圓 $O$ (讀作：圓 O) 於 $C$ (讀作：C) 點，<span class="math-with-reader">$\overline{CD} = 4$ (讀作：線段 CD 等於 4)</span>、<span class="math-with-reader">$\overline{OD} = 5$ (讀作：線段 OD 等於 5)</span>，求圓 $O$ (讀作：圓 O) 的半徑長為多少？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 1</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 3</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 9</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) <span class="math-with-reader">$\sqrt{41}$ (讀作：根號四十一)</span></button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.100 隨堂) 如右圖，...若圓 $O$ (讀作：圓 O) 半徑為 9 公分，<span class="math-with-reader">$\overline{PM} = 12$ (讀作：線段 PM 等於 12)</span> 公分，則 <span class="math-with-reader">$\overline{OP}$ (讀作：線段 OP)</span> 為多少公分？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 15</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 18</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 21</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) 25</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第四部份：重點口訣 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第四部份：重點口訣</h4>
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg shadow-sm">
+                        <p class="text-lg font-bold">「切線看直角，連上半徑 $OA$ (讀作：O A)；甜筒兩邊長，$PA$ (讀作：P A) 等於 $PB$ (讀作：P B)。」</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- === 第 4 節 (舊版內容) === -->
+            <div id="tab-4" class="tab-content space-y-6">
+                <h3 class="text-2xl font-bold text-gray-800 border-l-4 border-blue-600 pl-3">
+                    第 4 節：弦的秘密 - 畢氏定理
+                    <span class="text-lg font-normal text-gray-600 block">(P.101-P.106)</span>
+                </h3>
+
+                <!-- 第一部份：引起動機 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第一部份：引起動機 (P.101-P.102)</h4>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <!-- 左側：圖表說明 -->
+                        <div class="w-full md:w-1/2">
+                            <h4 class="text-lg font-semibold text-blue-800">圖表說明 (P.102 Key Point)：摺紙盤</h4>
+                            <p class="text-gray-700 mt-2"><strong>口訣 1：</strong>「弦的中垂線，必過圓心點。」</p>
+                            <p class="text-gray-700"><strong>口訣 2：</strong>「從圓心畫垂線，必把弦切兩半。」</p>
+                            
+                            <h4 class="text-lg font-semibold text-blue-800 mt-4">備課用書範例 (P.103 例 7)</h4>
+                            <p class="text-gray-700">「畢氏定理又來了！」</p>
+                            <p class="text-gray-700"><span class="math-with-reader">$\triangle OAM$ (讀作：三角形 OAM)</span> 中：</p>
+                            <ul class="list-disc list-inside text-gray-800 mt-2 pl-4">
+                                <li>股：<span class="math-with-reader">$\overline{OM} = 5$ (讀作：線段 OM 等於 5)</span> (弦心距)</li>
+                                <li>股：<span class="math-with-reader">$\overline{AM} = ?$ (讀作：線段 AM 等於 未知)</span> (弦的一半)</li>
+                                <li>斜邊：<span class="math-with-reader">$\overline{OA} = 13$ (讀作：線段 OA 等於 13)</span> (半徑)</li>
+                            </ul>
+                            <p class="text-gray-700 mt-2"><span class="math-with-reader">$5^2 + \overline{AM}^2 = 13^2$ (讀作：五平方 加 線段 AM 平方 等於 十三平方)</span></p>
+                            <p class="text-gray-700 font-medium"><span class="math-with-reader">$\overline{AM} = 12$ (讀作：線段 AM 等於 12)</span>。注意！<span class="math-with-reader">$\overline{AB} = 24$ (讀作：線段 AB 等於 二十四)</span>。</p>
+                        </div>
+                        <!-- 右側：互動 SVG -->
+                        <div class="w-full md:w-1/2 bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="text-lg font-semibold text-blue-800">畢氏定理透視器</h4>
+                            <svg id="chordSvg" viewBox="0 0 150 100" class="w-full h-auto max-w-xs mx-auto my-2" aria-labelledby="chordTitle" role="img">
+                                <title id="chordTitle">弦畢氏定理示意圖</title>
+                                <!-- 圓 O -->
+                                <circle cx="75" cy="40" r="35" fill="rgba(219, 234, 254, 1)" stroke="#2563eb" stroke-width="1.5"/>
+                                <circle cx="75" cy="40" r="2" fill="#000"/>
+                                <text x="78" y="40" font-size="10">O</text>
+                                <!-- 弦 AB -->
+                                <line x1="20" y1="70" x2="130" y2="70" stroke="#000" stroke-width="2"/>
+                                <text x="15" y="75" font-size="10">A</text>
+                                <text x="132" y="75" font-size="10">B</text>
+                                <text x="75" y="80" font-size="10">M</text>
+                                <!-- 標示數字 -->
+                                <text x="50" y="30" font-size="10" fill="#c026d3">13</text>
+                                <text x="80" y="55" font-size="10" fill="#c026d3">5</text>
+                                <text x="45" y="80" font-size="10" fill="#c026d3">12</text>
+                                <!-- 輔助線 (預設隱藏) -->
+                                <!-- 半徑 OA -->
+                                <line id="chord-oa" class="svg-hidden" x1="75" y1="40" x2="20" y2="70" stroke="#ef4444" stroke-width="2"/>
+                                <!-- 弦心距 OM -->
+                                <line id="chord-om" class="svg-hidden" x1="75" y1="40" x2="75" y2="70" stroke="#10b981" stroke-width="2"/>
+                                <!-- 直角符號 -->
+                                <rect id="chord-angle" class="svg-hidden" x="70" y="65" width="5" height="5" stroke="#10b981" stroke-width="1" fill="none"/>
+                            </svg>
+                            <div class="flex flex-wrap gap-2 justify-center mt-2">
+                                <button class="svg-button bg-red-500 hover:bg-red-600" data-target="chord-oa">顯示 半徑 (OA)</button>
+                                <button class="svg-button bg-green-500 hover:bg-green-600" data-target="chord-om">顯示 弦心距 (OM)</button>
+                                <button class="svg-button bg-yellow-400 hover:bg-yellow-500 text-black" data-target="chord-angle">顯示 直角</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二部份：核心教學活動 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第二部份：核心教學活動 (P.103-P.106)</h4>
+                    <div class="space-y-4">
+                        
+                        <!-- 活動一 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動一 (基礎概念建立 - 弦心距計算) (P.103)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明 (P.103 隨堂)：</strong> 已知 <span class="math-with-reader">$\overline{CD} = 16$ (讀作：線段 CD 等於 16)</span>，半徑 $r=10$ (讀作：r 等於 10)。</p>
+                            <ol class="list-decimal list-inside text-gray-700 space-y-1 pl-4">
+                                <li>(切一半) <span class="math-with-reader">$\overline{CN} = \frac{1}{2}\overline{CD} = 8$ (讀作：線段 CN 等於 二分之一 線段 CD 等於 八)</span>。</li>
+                                <li>(找三角) <span class="math-with-reader">$\triangle OCN$ (讀作：三角形 OCN)</span> 中，<span class="math-with-reader">$\angle ONC = 90^\circ$ (讀作：角 ONC 等於 90 度)</span>。</li>
+                                <li>(畢氏) (股 <span class="math-with-reader">$\overline{ON}$ (讀作：線段 ON)</span>)<span class="math-with-reader">$^2$ (讀作：平方)</span> + (股 $8$ (讀作：八))<span class="math-with-reader">$^2$ (讀作：平方)</span> = (斜邊 $10$ (讀作：十))<span class="math-with-reader">$^2$ (讀作：平方)</span>。</li>
+                                <li><span class="math-with-reader">$\overline{ON} = 6$ (讀作：線段 ON 等于 六)</span>。</li>
+                            </ol>
+                            <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                            <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                <li>(P.102 重新布題) 弦心距 3，弦長 8，半徑？</li>
+                                <li>(P.103 隨堂) <span class="math-with-reader">$\overline{CD}=16$ (讀作：線段 CD 等於 16)</span>，<span class="math-with-reader">$\overline{ON}=6$ (讀作：線段 ON 等于 六)</span>，半徑？</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- 活動二 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動二 (概念深化 - 弦長與弦心距的關係) (P.105)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明：</strong> 「弦越長，離圓心越...？」</p>
+                            <div class="flex flex-col md:flex-row gap-4 items-center">
+                                <!-- 左側：互動 SVG -->
+                                <div class="w-full md:w-1/2">
+                                    <svg id="chordSliderSvg" viewBox="0 0 200 120" class="w-full h-auto max-w-xs mx-auto" aria-labelledby="chordSliderTitle" role="img">
+                                        <title id="chordSliderTitle">弦的升降梯示意圖</title>
+                                        <!-- 圓 (r=50) -->
+                                        <circle cx="100" cy="60" r="50" fill="rgba(66, 153, 225, 0.2)" stroke="#2b6cb0" stroke-width="1.5"/>
+                                        <circle cx="100" cy="60" r="2" fill="#000"/>
+                                        <text x="103" y="60" font-size="10">O</text>
+                                        <!-- 弦 (y=80, d=20) -->
+                                        <line id="svgChord" x1="55" y1="80" x2="145" y2="80" stroke="#10b981" stroke-width="2.5"/>
+                                        <!-- 弦心距 d -->
+                                        <line id="svgChordD" x1="100" y1="60" x2="100" y2="80" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3"/>
+                                        <rect x="98" y="78" width="4" height="4" stroke="#ef4444" stroke-width="1" fill="none"/>
+                                    </svg>
+                                </div>
+                                <!-- 右側：滑桿與練習 -->
+                                <div class="w-full md:w-1/2">
+                                    <label for="chordSlider" class="text-gray-700">拖曳滑桿，改變弦心距 $d$ (讀作：d) (半徑 $r=50$ (讀作：r 等於 50))</label>
+                                    <input id="chordSlider" type="range" min="0" max="49" value="20" class="w-full slider-thumb-chord">
+                                    <div id="chordStatus" class="mt-2 text-lg font-bold text-center text-green-700">
+                                        <!-- 狀態會由 JS 填入 -->
+                                    </div>
+                                    <p id="chordObservation" class="mt-2 text-sm text-center font-medium text-blue-800"></p>
+                                    <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                                    <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                        <li>弦 <span class="math-with-reader">$\overline{AB} = 10$ (讀作：線段 AB 等於 10)</span>，弦 <span class="math-with-reader">$\overline{CD} = 8$ (讀作：線段 CD 等於 8)</span>。誰的弦心距比較長？</li>
+                                        <li>弦心距 <span class="math-with-reader">$\overline{OM} = 3$ (讀作：線段 OM 等於 3)</span>，<span class="math-with-reader">$\overline{ON} = 5$ (讀作：線段 ON 等於 5)</span>。哪條弦比較短？</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 活動三 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動三 (概念應用 - 隧道問題) (P.106)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明 (P.106 例 9)：</strong> 隧道橫切面。路寬 $\overline{AB}=8$ (讀作：線段 AB 等於 8)，隧道高 $\overline{CD}=8$ (讀作：線段 CD 等于 8)。</p>
+                            <p class="text-gray-700 font-medium">解構隧道：</p>
+                            <ol class="list-decimal list-inside text-gray-700 space-y-1 pl-4">
+                                <li>設半徑 <span class="math-with-reader">$\overline{OA} = \overline{OC} = x$ (讀作：線段 OA 等於 線段 OC 等於 x)</span>。</li>
+                                <li><span class="math-with-reader">$\overline{AD} = \frac{1}{2}\overline{AB} = 4$ (讀作：線段 AD 等於 二分之一 線段 AB 等於 四)</span>。</li>
+                                <li><span class="math-with-reader">$\overline{OD} = \overline{CD} - \overline{OC} = 8-x$ (讀作：線段 OD 等于 線段 CD 減 線段 OC 等于 八減 x)</span>。</li>
+                                <li>(畢氏) <span class="math-with-reader">$\triangle OAD$ (讀作：三角形 OAD)</span> 中，<span class="math-with-reader">$(8-x)^2 + 4^2 = x^2$ (讀作：八減 x 平方 加 四平方 等于 x 平方)</span>。</li>
+                                <li><span class="math-with-reader">$80 = 16x$ (讀作：八十 等于 十六 x)</span>，<span class="math-with-reader">$x=5$ (讀作：x 等于 5)</span>。</li>
+                            </ol>
+                            <h6 class="font-semibold text-gray-800 mt-4">練習題：</h6>
+                            <ul class="list-decimal list-inside text-gray-700 space-y-1 mt-1">
+                                <li>(P.106 隨堂) 水管屋 <span class="math-with-reader">$\overline{AB} = 160$ (讀作：線段 AB 等于 160)</span>，<span class="math-with-reader">$\overline{CD} = 40$ (讀作：線段 CD 等于 40)</span>，半徑？</li>
+                                <li>(P.104 例 8) <span class="math-with-reader">$\overline{CD}=12$ (讀作：線段 CD 等於 12)</span>, <span class="math-with-reader">$\overline{ON}=8$ (讀作：線段 ON 等于 8)</span>, <span class="math-with-reader">$\overline{OM}=5$ (讀作：線段 OM 等于 5)</span>，<span class="math-with-reader">$\overline{AB}$ (讀作：線段 AB)</span> =？</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三部份：例題自我挑戰 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第三部份：例題自我挑戰 (P.103-P.106)</h4>
+                     <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
+                        <p class="text-gray-700">(P.103 隨堂) ...已知 <span class="math-with-reader">$\overline{CD} = 16$ (讀作：線段 CD 等於 16)</span> 公分、圓 $O$ (讀作：圓 O) 的半徑為 10 公分，求 <span class="math-with-reader">$\overline{ON}$ (讀作：線段 ON)</span> 的長度為多少公分？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 6</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 8</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 12</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) <span class="math-with-reader">$\sqrt{356}$ (讀作：根號三百五十六)</span></button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.106 例 9) ...隧道半徑為多少公尺？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 4</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 5</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 8</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) 10</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第四部份：重點口訣 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第四部份：重點口訣</h4>
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg shadow-sm">
+                        <p class="text-lg font-bold">「弦心距，弦一半，連上半徑 $r$ (讀作：r)，又是 $a b c$ (讀作：a b c)。」</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- === 第 5 節 (舊版內容) === -->
+            <div id="tab-5" class="tab-content space-y-6">
+                <h3 class="text-2xl font-bold text-gray-800 border-l-4 border-blue-600 pl-3">
+                    第 5 節：單元總複習與學習驗收
+                    <span class="text-lg font-normal text-gray-600 block">(P.84-P.110)</span>
+                </h3>
+                
+                <!-- 第一部份：引起動機 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第一部份：引起動機 (P.107-P.108)</h4>
+                    <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h4 class="text-lg font-semibold text-blue-800">三大武功秘笈回顧</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-800 mt-2">
+                            <li>
+                                <span class="font-semibold">秘笈一 (P.107 (1))：扇形。</span>
+                                關鍵字：<span class="math-with-reader">$\frac{x}{360}$ (讀作：三百六十分之 x)</span> 比例。
+                            </li>
+                            <li>
+                                <span class="font-semibold">秘笈二 (P.107 (3))：關係。</span>
+                                關鍵字：<span class="math-with-reader">$d > r, d = r, d < r$ (讀作：d 大於 r, d 等於 r, d 小於 r)</span>。
+                            </li>
+                            <li>
+                                <span class="font-semibold">秘笈三 (P.108 (5, 6))：畢氏定理。</span>
+                                關鍵字：切線 <span class="math-with-reader">$\triangle OAP$ (讀作：三角形 OAP)</span>，弦 <span class="math-with-reader">$\triangle OAM$ (讀作：三角形 OAM)</span>。
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 第二部份：核心教學活動 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第二部份：核心教學活動 (單元總複習)</h4>
+                    <div class="space-y-4">
+                        <!-- 活動一 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動一 (基礎概念建立 - 關鍵字配對)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明：</strong> 「看到題目，想到什麼？」</p>
+                            <ul class="list-none space-y-2 text-gray-800">
+                                <li><span class="font-semibold text-blue-600">題目類型 1 (扇形 / 弓形)</span> $\to$ 想到「<span class="math-with-reader">$\frac{x}{360}$ (讀作：三百六十分之 x)</span>」與「比例」</li>
+                                <li><span class="font-semibold text-blue-600">題目類型 2 (直線 / 點與圓)</span> $\to$ 想到「$d$ (讀作：d) 與 $r$ (讀作：r) 比大小」</li>
+                                <li><span class="font-semibold text-blue-600">題目類型 3 (切線段長)</span> $\to$ 想到「畢氏定理」與「<span class="math-with-reader">$OA \perp PA$ (讀作：OA 垂直 PA)</span>」</li>
+                                <li><span class="font-semibold text-blue-600">題目類型 4 (弦長 / 弦心距)</span> $\to$ 想到「畢氏定理」與「弦切一半」</li>
+                            </ul>
+                        </div>
+                        <!-- 活動三 -->
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h5 class="text-lg font-semibold text-gray-800">活動三 (概念應用 - P.110 歷屆試題 2)</h5>
+                            <p class="text-gray-700 mb-2"><strong>情境說明：</strong> <span class="math-with-reader">$\overline{AC}=6, \overline{BC}=2$ (讀作：線段 AC 等于 6, 線段 BC 等于 2)</span>，弦心距 3。</p>
+                            <p class="text-gray-700 font-medium">解構 P.110-2：</p>
+                            <ol class="list-decimal list-inside text-gray-700 space-y-1 pl-4 text-sm">
+                                <li><span class="math-with-reader">$\overline{AB}$ (讀作：線段 AB)</span> 全長 = <span class="math-with-reader">$6 + 2 = 8$ (讀作：六 加 二 等于 八)</span>。</li>
+                                <li>弦心距 <span class="math-with-reader">$\overline{OP} \perp \overline{AB}$ (讀作：線段 OP 垂直 線段 AB)</span> 於 $P$ (讀作：P) 點。</li>
+                                <li>$P$ (讀作：P) 點是 <span class="math-with-reader">$\overline{AB}$ (讀作：線段 AB)</span> 的中點。<span class="math-with-reader">$\overline{AP} = \overline{PB} = 4$ (讀作：線段 AP 等于 線段 PB 等于 四)</span>。</li>
+                                <li><span class="math-with-reader">$\overline{OC}$ (讀作：線段 OC)</span> 是要求的。<span class="math-with-reader">$\triangle OPC$ (讀作：三角形 OPC)</span> 是直角三角形。</li>
+                                <li><span class="math-with-reader">$\overline{OP} = 3$ (讀作：線段 OP 等于 3)</span> (弦心距)。</li>
+                                <li><span class="math-with-reader">$\overline{PC} = \overline{AC} - \overline{AP} = 6 - 4 = 2$ (讀作：線段 PC 等于 線段 AC 減 線段 AP 等于 六 減 四 等于 二)</span>。</li>
+                                <li>(畢氏) <span class="math-with-reader">$\overline{OC}^2 = \overline{OP}^2 + \overline{PC}^2 = 3^2 + 2^2 = 13$ (讀作：線段 OC 平方 等于 線段 OP 平方 加 線段 PC 平方 等于 三平方 加 二平方 等于 十三)</span>。</li>
+                                <li><span class="math-with-reader">$\overline{OC} = \sqrt{13}$ (讀作：線段 OC 等于 根號十三)</span>。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三部份：單元例題總複習自我挑戰 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第三部份：單元例題總複習自我挑戰 (P.109-P.110)</h4>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
+                        <p class="text-gray-700">(P.109 自我評量 3) 如右圖，<span class="math-with-reader">$\overline{AB}$ (讀作：線段 AB)</span> 與 <span class="math-with-reader">$\overline{AC}$ (讀作：線段 AC)</span> 分別切圓 $O$ (讀作：圓 O) 於 $B$ (讀作：B)、$C$ (讀作：C) 兩點，若 <span class="math-with-reader">$\angle A = 30^\circ$ (讀作：角 A 等於 30 度)</span>，求 <span class="math-with-reader">$\angle BOC$ (讀作：角 BOC)</span>？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) <span class="math-with-reader">$30^\circ$ (讀作：30 度)</span></button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) <span class="math-with-reader">$60^\circ$ (讀作：60 度)</span></button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) <span class="math-with-reader">$120^\circ$ (讀作：120 度)</span></button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) <span class="math-with-reader">$150^\circ$ (讀作：150 度)</span></button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.109 自我評量 4) ...圓 $O$ (讀作：圓 O) 半徑為 6 公分，若 <span class="math-with-reader">$\overline{OP} = 10$ (讀作：線段 OP 等于 10)</span> 公分，則切線段長 <span class="math-with-reader">$\overline{PQ} = ?$ (讀作：線段 PQ 等于 未知)</span></p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 6</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 8</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 10</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) <span class="math-with-reader">$\sqrt{136}$ (讀作：根號一百三十六)</span></button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.110 自我評量 5) ...若 <span class="math-with-reader">$\overline{AB} = 24$ (讀作：線段 AB 等于 24)</span>、圓 $O$ (讀作：圓 O) 面積為 <span class="math-with-reader">$225\pi$ (讀作：二百二十五 $\pi$)</span>，則弦心距 <span class="math-with-reader">$\overline{OP}$ (讀作：線段 OP)</span> 為多少？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 9</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 12</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) 15</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) 27</button>
+                        </div>
+                        <hr>
+                        <p class="text-gray-700">(P.110 歷屆試題 2) ...若 <span class="math-with-reader">$\overline{AC} = 6$ (讀作：線段 AC 等于 6)</span>，<span class="math-with-reader">$\overline{BC} = 2$ (讀作：線段 BC 等于 2)</span>，<span class="math-with-reader">$\overline{AB}$ (讀作：線段 AB)</span> 的弦心距為 3，則 <span class="math-with-reader">$\overline{OC}$ (讀作：線段 OC)</span> 的長度為何？</p>
+                        <div class="flex space-x-4 text-sm">
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(A) 3</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(B) 4</button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(C) <span class="math-with-reader">$\sqrt{11}$ (讀作：根號十一)</span></button>
+                            <button class="bg-gray-200 p-2 rounded hover:bg-blue-200">(D) <span class="math-with-reader">$\sqrt{13}$ (讀作：根號十三)</span></button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第四部份：重點口訣 -->
+                <section>
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">第四部份：重點口訣</h4>
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg shadow-sm">
+                        <p class="text-lg font-bold">「圓的世界有三寶：比例、關係、直角找。」</p>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- *** lkoj 老師說明：以下是原有的 JS (用於 2-5 節) *** -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // KaTeX 自動渲染設定
+            // *** 關鍵修正：填入標準的 delimiters (分隔符)，修復 TypeError ***
+            const renderOptions = {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ], 
+                throwOnError: false
+            };
+
+            // *** 關鍵修正：更穩健的「讀作」文字附加函數 ***
+            function appendReaderText() {
+                // 尋找所有需要處理的元素
+                const mathElements = document.querySelectorAll('.math-with-reader');
+                
+                mathElements.forEach((element) => {
+                    // 檢查是否已處理過，避免重複執行
+                    if (element.classList.contains('katex-processed')) {
+                        return;
+                    }
+                    element.classList.add('katex-processed'); // 標記為已處理
+
+                    try {
+                        // 獲取原始文本，例如 "$x^2$ (讀作：x 平方)"
+                        const rawText = element.textContent || '';
+                        
+                        // 分割 LaTeX 和 "讀作" 部分
+                        const parts = rawText.split(' (讀作：');
+                        const latexPart = parts[0].trim(); // "$x^2$"
+                        let readerText = '';
+                        
+                        if (parts.length > 1) {
+                            readerText = '(讀作：' + parts[1]; // "(讀作：x 平方)"
+                        }
+
+                        // 清空原始元素
+                        element.textContent = '';
+
+                        // 創建一個 span 來手動渲染 KaTeX
+                        const katexSpan = document.createElement('span');
+                        katex.render(latexPart, katexSpan, {
+                            throwOnError: false,
+                            displayMode: latexPart.startsWith('$$') || latexPart.startsWith('\\[')
+                        });
+                        element.appendChild(katexSpan);
+
+                        // 創建輔助閱讀 span
+                        if (readerText) {
+                            const readerSpan = document.createElement('span');
+                            readerSpan.className = 'katex-reader';
+                            readerSpan.textContent = readerText;
+                            element.appendChild(readerSpan);
+                        }
+                        
+                    } catch (e) {
+                        console.error("KaTeX rendering error: ", e);
+                        // 渲染失敗時，恢復原始文字，避免空白
+                        if (!element.textContent) {
+                            element.textContent = rawText;
+                        }
+                    }
+                });
+            }
+
+            // --- Tab 導覽列邏輯 ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            function switchTab(tabId) {
+                tabContents.forEach(content => {
+                    content.classList.toggle('active', content.id === `tab-${tabId}`);
+                });
+                tabButtons.forEach(button => {
+                    button.classList.toggle('active', button.dataset.tab === tabId);
+                });
+                // 切換 Tab 時，確保 KaTeX 重新渲染
+                setTimeout(appendReaderText, 0);
+            }
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    switchTab(button.dataset.tab);
+                });
+            });
+
+            /* *** lkoj 老師說明：***
+              - 已移除舊的 第 1 節 JS 邏輯 (svgButtons, sectorBtn, initializeMatchingGame)
+              - 以下保留 2-5 節所需的 JS 邏輯
+            */
+
+            // --- 第 2 節：直線距離滑桿 ---
+            const slider = document.getElementById('distanceSlider');
+            const status = document.getElementById('distanceStatus');
+            const svgLine = document.getElementById('svgLine');
+            const svgLineD = document.getElementById('svgLineD');
+            const svgLineDText = document.getElementById('svgLineDText');
+            const r_line = 30; // 圓半徑
+            const circle_cy = 60; // 圓心 y
+
+            function updateLineDistance() {
+                if (!slider) return; // 如果元素不存在 (不在當前 tab)，則退出
+                const d = parseFloat(slider.value);
+                const line_y = circle_cy + d; // 線條的 y 座標
+                
+                svgLine.setAttribute('y1', line_y);
+                svgLine.setAttribute('y2', line_y);
+                svgLineD.setAttribute('y1', circle_cy);
+                svgLineD.setAttribute('y2', line_y);
+                svgLineDText.setAttribute('y', circle_cy + d/2);
+                svgLineDText.textContent = `d=${d.toFixed(0)}`;
+
+                if (d > r_line) {
+                    status.innerHTML = `不相交 ($d > r$ (讀作：d 大於 r))<br>0 個交點`;
+                    svgLine.setAttribute('stroke', '#6b7280'); // 灰色
+                } else if (d === r_line) {
+                    status.innerHTML = `相切 ($d = r$ (讀作：d 等於 r))<br>1 個交點`;
+                    svgLine.setAttribute('stroke', '#f97316'); // 橘色
+                } else {
+                    status.innerHTML = `割線 ($d < r$ (讀作：d 小於 r))<br>2 個交點`;
+                    svgLine.setAttribute('stroke', '#ef4444'); // 紅色
+                }
+                // KaTeX
+                renderMathInElement(status, renderOptions);
+                setTimeout(appendReaderText, 0);
+            }
+            if (slider) {
+                slider.addEventListener('input', updateLineDistance);
+            }
+
+            // --- 第 4 節：弦心距滑桿 ---
+            const chordSlider = document.getElementById('chordSlider');
+            const chordStatus = document.getElementById('chordStatus');
+            const chordObservation = document.getElementById('chordObservation');
+            const svgChord = document.getElementById('svgChord');
+            const svgChordD = document.getElementById('svgChordD');
+            const r_chord = 50; // 圓半徑
+            const circle_cy_chord = 60; // 圓心 y
+
+            function updateChordDistance() {
+                if (!chordSlider) return; // 如果元素不存在 (不在當前 tab)，則退出
+                const d = parseFloat(chordSlider.value); // 弦心距 d
+                const chord_y = circle_cy_chord + d;
+
+                // 畢氏定理 (r^2 = d^2 + (half_chord)^2)
+                const half_chord_sq = (r_chord * r_chord) - (d * d);
+                const half_chord = Math.sqrt(half_chord_sq);
+                const chord_length = half_chord * 2;
+                
+                svgChord.setAttribute('y1', chord_y);
+                svgChord.setAttribute('y2', chord_y);
+                svgChord.setAttribute('x1', 100 - half_chord);
+                svgChord.setAttribute('x2', 100 + half_chord);
+                
+                svgChordD.setAttribute('y1', circle_cy_chord);
+                svgChordD.setAttribute('y2', chord_y);
+
+                chordStatus.innerHTML = `弦心距 $d = ${d.toFixed(0)}$ (讀作：d 等於 ${d.toFixed(0)})<br>弦長 $\\approx ${chord_length.toFixed(1)}$ (讀作：弦長 約 ${chord_length.toFixed(1)})`;
+                
+                if (d < 10) {
+                    chordObservation.textContent = "弦心距越小 (靠近圓心)";
+                } else if (d > 40) {
+                    chordObservation.textContent = "弦心距越大 (遠離圓心)";
+                } else {
+                    chordObservation.textContent = "";
+                }
+
+                // KaTeX
+                renderMathInElement(chordStatus, renderOptions);
+                setTimeout(appendReaderText, 0);
+            }
+            if (chordSlider) {
+                chordSlider.addEventListener('input', updateChordDistance);
+            }
+
+            // --- 頁面初始載入 ---
+            function initialLoad() {
+                // 1. 渲染所有靜態 KaTeX
+                renderMathInElement(document.body, renderOptions);
+                // 2. 處理「讀作」文字
+                appendReaderText();
+                // 3. 初始化互動元件 (僅 2-5 節)
+                if (slider) updateLineDistance();
+                if (chordSlider) updateChordDistance();
+                // 4. 預設顯示第一節
+                switchTab('1');
+            }
+            
+            // 確保所有資源都載入後再執行
+            // 使用 setTimeout(..., 0) 確保在 DOM 繪製後才執行 KaTeX
+            setTimeout(initialLoad, 0);
+        });
+    </script>
+
+    <!-- *** lkoj 老師說明：以下是您提供的 第 1 節 專用 JS *** -->
+    <script>
+        // 輔助函式：隨機排序陣列 (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+ 
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- DOM 元素獲取 (移到最前面) ---
+            const buttonContainer = document.getElementById('button-container');
+            const contentDisplay = document.getElementById('content-display');
+            const dynamicLabelsGroup = document.getElementById('dynamic-labels-group');
+            const learningContainer = document.getElementById('learning-container'); // 雖然不再隱藏，但保留引用
+ 
+            // 選擇題測驗區 DOM 元素
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestion = document.getElementById('quiz-question');
+            const quizOptions = document.getElementById('quiz-options');
+            const quizFeedback = document.getElementById('quiz-feedback');
+            const quizNextBtn = document.getElementById('quiz-next-btn');
+            const quizBackToStartBtn = document.getElementById('quiz-back-to-start-btn'); // 新增
+            const quizResults = document.getElementById('quiz-results');
+            const quizScore = document.getElementById('quiz-score');
+            const quizRestartBtn = document.getElementById('quiz-restart-btn');
+            
+            // 配對遊戲 DOM 元素 (新增)
+            const matchingTermsContainer = document.getElementById('matching-terms');
+            const matchingDefinitionsContainer = document.getElementById('matching-definitions');
+            const matchingRestartBtn = document.getElementById('matching-restart-btn');
+            const matchingWinMsg = document.getElementById('matching-win-msg');
+ 
+ 
+            let currentActiveButton = null; // 用來追蹤目前被點擊的按鈕
+ 
+            // --- 學習區塊程式碼 ---
+            const concepts = [
+                {
+                    term: '半徑',
+                    // 修正：改用 \(...\) 並跳脫
+                    def: '圓心 O 到圓上任一點的連線。例如 \\(\\overline{OC}\\)。',
+                    targets: [
+                        { id: 'radius-oc', class: 'hl-line hl-color-blue' },
+                        { id: 'center-o', class: 'hl-point' }
+                    ],
+                    labelToShow: 'label-radius-oc'
+                },
+                {
+                    term: '直徑',
+                    // 修正：改用 \(...\) 並跳脫
+                    def: '通過圓心的弦。例如 \\(\\overline{CE}\\)。',
+                    targets: [
+                        { id: 'diameter-ce', class: 'hl-line hl-color-blue' },
+                        { id: 'center-o', class: 'hl-point' }
+                    ],
+                    labelToShow: 'label-diameter-ce'
+                },
+                {
+                    term: '弦',
+                    // 修正：改用 \(...\) 並跳脫
+                    def: '連接圓上任兩點的線段。例如 \\(\\overline{AD}\\)。',
+                    targets: [
+                        { id: 'chord-ad', class: 'hl-line hl-color-green' }
+                    ],
+                    labelToShow: 'label-chord-ad'
+                },
+                {
+                    term: '圓心角',
+                    // 修正：改用 \(...\) 並跳脫
+                    def: '以圓心為頂點，兩半徑為邊的角。例如 \\(\\angle COB\\)。',
+                    targets: [
+                        { id: 'radius-oc', class: 'hl-line hl-color-blue' },
+                        { id: 'radius-ob', class: 'hl-line hl-color-blue' },
+                        { id: 'center-o', class: 'hl-point' },
+                        // *** 修改 2.2 ***: 圓心角高亮從 'hl-color-pink' 改為 'hl-color-teal'
+                        { id: 'angle-arc-cob', class: 'hl-line hl-color-teal' }
+                    ],
+                    labelToShow: 'label-angle-cob'
+                },
+                {
+                    term: '劣弧',
+                    // 修正：改用 <span class="arc"> 來顯示弧形
+                    def: '小於半圓的弧。例如 <span class="arc">CB</span>。',
+                    targets: [
+                        { id: 'arc-cb', class: 'hl-arc hl-color-purple' }
+                    ],
+                    labelToShow: 'label-arc-cb'
+                },
+                {
+                    term: '優弧',
+                    // 修正：改用 <span class="arc long"> 來顯示弧形
+                    def: '大於半圓的弧。例如 <span class="arc long">AEC</span>。',
+                    targets: [
+                        { id: 'arc-aec', class: 'hl-arc hl-color-purple' }
+                    ],
+                    labelToShow: 'label-arc-aec'
+                },
+                { // 新增概念
+                    term: '半圓',
+                    def: '由一條直徑將圓分成相等的兩個弧，稱為半圓。',
+                    targets: [
+                        { id: 'semicircle-fill-cbe', class: 'hl-fill' }, // 顯示填色
+                        { id: 'diameter-ce', class: 'hl-line hl-color-blue' } // 顯示直徑
+                    ],
+                    labelToShow: 'label-semicircle'
+                },
+                {
+                    term: '扇形 (靛藍色)', // *** 修改 1.2 ***: 將 (紅色) 改為 (靛藍色)
+                    def: '兩根「半徑」和一段「弧」圍成的。',
+                    koujue: '<strong>口訣：</strong>「兩根半徑夾一弧，扇子形狀就跑出。」',
+                    targets: [
+                        { id: 'sector-cob', class: 'hl-fill' }, /* 顯示靛藍色填充 */
+                        { id: 'radius-oc', class: 'hl-line hl-color-blue' }, /* 邊界: 半徑 */
+                        { id: 'radius-ob', class: 'hl-line hl-color-blue' }, /* 邊界: 半徑 */
+                        { id:'arc-cb', class: 'hl-arc hl-color-purple' }     /* 邊界: 劣弧 */
+                    ],
+                    labelToShow: 'label-sector-cob'
+                },
+                {
+                    term: '弓形 (藍色)',
+                    def: '一根「弦」和一段「弧」圍成的。',
+                    koujue: '<strong>口訣:</strong>「一根弦，一段弧，彎彎月亮是弓形。」',
+                    targets: [
+                        { id: 'segment-ad', class: 'hl-fill' }, /* 顯示藍色填充 */
+                        { id: 'chord-ad', class: 'hl-line hl-color-green' } /* 邊界: 弦 */
+                    ],
+                    labelToShow: 'label-segment-ad'
+                },
+                { // 新增概念 (公式)
+                    term: '弧長公式', // 請求修改：將 '弧長' 改為 '弧長公式'
+                    // 修正：改用 \[...\] 並跳脫所有 \
+                    def: '計算弧的長度。公式：\\[ \\text{圓周長} \\times \\frac{\\text{圓心角}}{360^\\circ} \\] 或 \\[ 2\\pi r \\times \\frac{x^{\\circ}}{360^\\circ} \\]',
+                    targets: [
+                        { id: 'arc-cb', class: 'hl-arc hl-color-purple' },
+                        // *** 修改 2.2 ***: 圓心角高亮從 'hl-color-pink' 改為 'hl-color-teal'
+                        { id: 'angle-arc-cob', class: 'hl-line hl-color-teal' },
+                        { id: 'radius-oc', class: 'hl-line hl-color-blue' }, 
+                        { id: 'radius-ob', class: 'hl-line hl-color-blue' }
+                    ],
+                    labelToShow: 'label-arc-cb'
+                },
+                { // 新增概念 (公式)
+                    term: '扇形面積',
+                    // 修正：改用 \[...\] 並跳脫所有 \
+                    def: '計算扇形的面積。公式：\\[ \\text{圓面積} \\times \\frac{\\text{圓心角}}{360^\\circ} \\] 或 \\[ \\pi r^2 \\times \\frac{x^{\\circ}}{360^\\circ} \\]',
+                    targets: [
+                        { id: 'sector-cob', class: 'hl-fill' },
+                        // *** 修改 2.2 ***: 圓心角高亮從 'hl-color-pink' 改為 'hl-color-teal'
+                        { id: 'angle-arc-cob', class: 'hl-line hl-color-teal' }
+                    ],
+                    labelToShow: 'label-sector-cob'
+                }
+            ];
+ 
+            // 定義所有高亮樣式，方便清除
+            // *** 修改 2.3 ***: 將 'hl-color-pink' 改為 'hl-color-teal'
+            const highlightClasses = [
+                'hl-line', 'hl-arc', 'hl-point', 'hl-fill',
+                'hl-color-blue', 'hl-color-green', 'hl-color-purple', 'hl-color-teal'
+            ];
+ 
+            // 清除所有 SVG 上的高亮和動態文字標籤
+            function clearAllHighlightsAndLabels() {
+                highlightClasses.forEach(cls => {
+                    document.querySelectorAll(`#tab-1 .${cls}`).forEach(el => {
+                        el.classList.remove(cls);
+                    });
+                });
+                // 隱藏所有動態標籤
+                if (dynamicLabelsGroup) {
+                    dynamicLabelsGroup.querySelectorAll('text').forEach(label => {
+                        label.classList.remove('visible-label');
+                        label.classList.add('initial-hidden-label');
+                    });
+                }
+            }
+ 
+            // 根據資料動態生成按鈕
+            if (concepts && concepts.length > 0) {
+                concepts.forEach(concept => {
+                    const button = document.createElement('button');
+                    button.textContent = concept.term;
+                    // 'flex-grow sm:flex-grow-0' 讓按鈕在小螢幕上填滿寬度，在大螢幕上則自適應
+                    button.className = 'flex-grow sm:flex-grow-0 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow transition-all duration-200';
+                    
+                    // 為每個按鈕添加點擊事件
+                    button.addEventListener('click', () => {
+                        
+                        // 1. 清除 SVG 上所有的高亮樣式和動態文字標籤
+                        clearAllHighlightsAndLabels();
+ 
+                        // 2. 移除上一個按鈕的 'active' 狀態
+                        if (currentActiveButton) {
+                            currentActiveButton.classList.remove('btn-active', 'bg-blue-700', 'scale-105', 'shadow-lg');
+                            currentActiveButton.classList.add('bg-blue-500', 'hover:bg-blue-600');
+                        }
+                        
+                        // 3. 為當前點擊的按鈕添加 'active' 狀態
+                        button.classList.add('btn-active', 'bg-blue-700', 'scale-105', 'shadow-lg');
+                        button.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                        currentActiveButton = button; // 更新當前啟用的按鈕
+ 
+                        // 4. 更新內容顯示區域
+                        if(contentDisplay) {
+                            contentDisplay.innerHTML = `
+                                <h2 class="text-2xl font-bold text-blue-800 mb-3">${concept.term}</h2>
+                                <p class="text-gray-700 text-lg mb-4">${concept.def}</p>
+                                ${concept.koujue ? `<p class="text-lg text-green-800 bg-green-100 p-4 rounded-lg shadow">${concept.koujue}</p>` : ''}
+                            `;
+                            // 新增：手動觸發 MathJax 重新渲染
+                            if (window.MathJax) {
+                                window.MathJax.typesetPromise([contentDisplay]);
+                            }
+                        }
+                        
+                        // *** 邏輯修改 ***
+                        // 如果測驗結果是可見的 (表示測驗已結束)，點擊概念按鈕會重設測驗區塊
+                        if (quizResults && !quizResults.classList.contains('hidden')) {
+                            quizResults.classList.add('hidden');
+                            if (startQuizBtn) {
+                                startQuizBtn.classList.remove('hidden');
+                            }
+                        }
+                        // 注意：我們不再隱藏 'quiz-container'，因為使用者可能正在答題
+ 
+ 
+                        // 5. 根據 concept.targets 高亮 SVG 元素
+                        concept.targets.forEach(target => {
+                            const el = document.getElementById(target.id);
+                            if (el) {
+                                // *** FIX ***
+                                // 使用 ...spread 語法將包含空格的字串拆分為多個參數
+                                // 錯誤: el.classList.add('hl-line hl-color-blue')
+                                // 正確: el.classList.add('hl-line', 'hl-color-blue')
+                                el.classList.add(...target.class.split(' '));
+                            } else {
+                                console.warn('找不到 SVG 元素:', target.id);
+                            }
+                        });
+ 
+                        // 6. 顯示對應的中文標籤
+                        if (concept.labelToShow) {
+                            const labelEl = document.getElementById(concept.labelToShow);
+                            if (labelEl) {
+                                labelEl.classList.remove('initial-hidden-label');
+                                labelEl.classList.add('visible-label');
+                            }
+                        }
+                    });
+ 
+                    if (buttonContainer) {
+                        buttonContainer.appendChild(button);
+                    }
+                });
+            } else {
+                console.error("錯誤：'concepts' 陣列未定義或為空，無法生成按鈕。");
+            }
+ 
+ 
+            // --- 選擇題測驗區塊程式碼 ---
+ 
+            let quizQuestions = [ // 改為 let 讓它可以被重新排序
+                {
+                    question: '連接圓上任兩點的線段稱為什麼？',
+                    options: [
+                        { text: '半徑', isCorrect: false, rationale: '半徑是從圓心到圓上的連線。' },
+                        { text: '直徑', isCorrect: false, rationale: '直徑是 *通過圓心* 的弦。' },
+                        { text: '弦', isCorrect: true, rationale: '這是弦的正確定義。' },
+                        { text: '劣弧', isCorrect: false, rationale: '弧是圓上的一段曲線，不是線段。' }
+                    ],
+                    hint: '這個線段不一定會通過圓心。'
+                },
+                {
+                    question: '兩根「半徑」和一段「弧」圍成的圖形稱為什麼？',
+                    options: [
+                        { text: '弓形', isCorrect: false, rationale: '弓形是由一根「弦」和一段「弧」圍成的。' },
+                        { text: '扇形', isCorrect: true, rationale: '扇形就像扇子，由兩根半徑和弧組成。' },
+                        { text: '圓心角', isCorrect: false, rationale: '圓心角是一個角度，不是一個封閉圖形。' },
+                        { text: '直徑', isCorrect: false, rationale: '直徑是一條線段。' }
+                    ],
+                    hint: '想想看「扇子」的形狀。'
+                },
+                {
+                    question: '在圖形中，<span style="text-decoration: overline;">CE</span> 是什麼？',
+                    options: [
+                        { text: '半徑', isCorrect: false, rationale: '<span style="text-decoration: overline;">OC</span> 才是半徑。' },
+                        { text: '弦', isCorrect: false, rationale: '它雖然是弦，但有更精確的名稱，因為它通過了圓心。' },
+                        { text: '直徑', isCorrect: true, rationale: '<span style="text-decoration: overline;">CE</span> 是一條通過圓心 O 的弦，所以是直徑。' },
+                        { text: '弓形', isCorrect: false, rationale: '弓形是一個區域，不是一條線。' }
+                    ],
+                    hint: '這條線通過了圓心 O。'
+                },
+                {
+                    question: '以圓心為頂點，兩半徑為邊的角稱為什麼？',
+                    options: [
+                        { text: '圓心角', isCorrect: true, rationale: '這是圓心角的正確定義。' },
+                        { text: '扇形', isCorrect: false, rationale: '扇形是包含圓心角的區域，但本身不是角。' },
+                        { text: '劣弧', isCorrect: false, rationale: '劣弧是圓上的一段曲線。' },
+                        { text: '弦', isCorrect: false, rationale: '弦是連接兩點的線段。' } // 修正錯字
+                    ],
+                    hint: '它的頂點在「圓心」。'
+                },
+                {
+                    question: '大於半圓的弧稱為什麼？',
+                    options: [
+                        { text: '劣弧', isCorrect: false, rationale: '劣弧是 *小於* 半圓的弧。' },
+                        { text: '優弧', isCorrect: true, rationale: '「優」有「較多、較大」的意思，指大於半圓的弧。' },
+                        { text: '弦', isCorrect: false, rationale: '弦是線段，不是弧。' },
+                        { text: '弓形', isCorrect: false, rationale: '弓形是弦和弧圍成的區域。' }
+                    ],
+                    hint: '「劣」是小的意思，「優」是什麼意思呢？'
+                },
+                { // 新增題目
+                    question: '一條直徑會將圓分成兩個相等的弧，稱為什麼？',
+                    options: [
+                        { text: '優弧', isCorrect: false, rationale: '優弧是大於半圓的弧。' },
+                        { text: '劣弧', isCorrect: false, rationale: '劣弧是小於半圓的弧。' },
+                        { text: '半圓', isCorrect: true, rationale: '直徑分的兩個等弧就是半圓。' },
+                        { text: '弓形', isCorrect: false, rationale: '弓形是弦與弧圍成的區域。' }
+                    ],
+                    hint: '它剛好是圓的一半。'
+                },
+                { // 新增題目
+                    question: '計算「扇形面積」時，除了圓的半徑(r)之外，還需要知道什麼？',
+                    options: [
+                        { text: '弦的長度', isCorrect: false, rationale: '弦長是用來計算弓形的。' },
+                        // 修正：改用 \(...\) 並跳脫
+                        { text: '圓心角', isCorrect: true, rationale: '扇形面積公式是 \\( \\pi r^2 \\times \\frac{\\text{圓心角}}{360^\\circ} \\)。' },
+                        { text: '優弧的長度', isCorrect: false, rationale: '知道劣弧長度或圓心角就可以。' },
+                        { text: '弓形的面積', isCorrect: false, rationale: '弓形面積更複雜。' }
+                    ],
+                    hint: '扇形的大小是由一個「角度」決定的。'
+                }
+            ];
+ 
+            let currentQuestionIndex = 0;
+            let score = 0;
+ 
+            // 開始測驗
+            function startQuiz() {
+                // 清除所有 SVG 高亮
+                clearAllHighlightsAndLabels();
+                // 重置狀態
+                currentQuestionIndex = 0;
+                score = 0;
+                
+                // *** 新增：隨機排序問題 ***
+                shuffleArray(quizQuestions);
+ 
+                // *** 邏輯修改 ***
+                // 不再隱藏學習區塊 (learningContainer)
+                if (startQuizBtn) startQuizBtn.classList.add('hidden');
+                if (quizResults) quizResults.classList.add('hidden');
+                // 顯示測驗容器
+                if (quizContainer) quizContainer.classList.remove('hidden');
+                if (quizNextBtn) quizNextBtn.classList.add('hidden');
+                if (quizBackToStartBtn) quizBackToStartBtn.classList.remove('hidden'); // 顯示回到第一題按鈕
+                loadQuestion();
+            }
+ 
+            // 載入問題
+            function loadQuestion() {
+                // 清除上一題的選項和回饋
+                if (quizOptions) quizOptions.innerHTML = '';
+                if (quizFeedback) quizFeedback.innerHTML = '';
+                if (quizNextBtn) quizNextBtn.classList.add('hidden');
+ 
+                const question = quizQuestions[currentQuestionIndex];
+                if (quizQuestion) {
+                    quizQuestion.innerHTML = `(第 ${currentQuestionIndex + 1} 題) ${question.question}`;
+                    
+                    // 顯示提示
+                    const hintEl = document.createElement('p');
+                    hintEl.className = 'text-gray-500 text-sm mb-4';
+                    hintEl.textContent = `提示：${question.hint}`;
+                    quizQuestion.appendChild(hintEl);
+                }
+ 
+ 
+                // 創建選項按鈕
+                question.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerHTML = option.text;
+                    button.className = 'quiz-option-btn w-full bg-white hover:bg-gray-100 text-gray-800 font-semibold py-3 px-4 border border-gray-300 rounded-lg shadow';
+                    
+                    button.addEventListener('click', () => {
+                        selectAnswer(button, option);
+                    });
+                    if (quizOptions) quizOptions.appendChild(button);
+                });
+                
+                // 新增：手動觸發 MathJax 重新渲染 (用於選項中的公式)
+                if (window.MathJax) {
+                    window.MathJax.typesetPromise([quizOptions, quizQuestion]);
+                }
+            }
+ 
+            // 選擇答案
+            function selectAnswer(selectedBtn, selectedOption) {
+                // 禁用所有按鈕
+                if (quizOptions) {
+                    Array.from(quizOptions.children).forEach(btn => {
+                        btn.disabled = true;
+                    });
+                }
+ 
+                // 顯示回饋
+                if (selectedOption.isCorrect) {
+                    score++;
+                    selectedBtn.classList.add('correct');
+                    if (quizFeedback) quizFeedback.innerHTML = '<span class="text-green-600 font-bold">答對了！</span> ' + selectedOption.rationale;
+                } else {
+                    selectedBtn.classList.add('incorrect');
+                    if (quizFeedback) quizFeedback.innerHTML = '<span class="text-red-600 font-bold">答錯了。</span> ' + selectedOption.rationale;
+                    
+                    // 同時高亮正確答案
+                    if (quizOptions) {
+                        const correctBtn = Array.from(quizOptions.children).find((btn, index) => {
+                            return quizQuestions[currentQuestionIndex].options[index].isCorrect;
+                        });
+                        if (correctBtn) {
+                            correctBtn.classList.add('correct');
+                        }
+                    }
+                }
+                
+                // 新增：手動觸發 MathJax 重新渲染 (用於回饋中的公式)
+                if (window.MathJax) {
+                    window.MathJax.typesetPromise([quizFeedback]);
+                }
+ 
+ 
+                // 更新下一題按鈕的文字
+                if (quizNextBtn) {
+                    if (currentQuestionIndex < quizQuestions.length - 1) {
+                        quizNextBtn.textContent = '下一題';
+                    } else {
+                        quizNextBtn.textContent = '看結果';
+                    }
+                    quizNextBtn.classList.remove('hidden');
+                }
+            }
+ 
+            // 顯示最終結果
+            function showResults() {
+                if (quizContainer) quizContainer.classList.add('hidden');
+                if (quizResults) quizResults.classList.remove('hidden');
+                if (quizScore) quizScore.textContent = `您答對了 ${score} / ${quizQuestions.length} 題！`;
+            }
+ 
+            // 按鈕事件監聽 (加入防呆檢查)
+            if (startQuizBtn) {
+                startQuizBtn.addEventListener('click', startQuiz);
+            }
+            
+            // 新增：回到第一題按鈕的事件
+            if (quizBackToStartBtn) {
+                quizBackToStartBtn.addEventListener('click', startQuiz);
+            }
+ 
+ 
+            if (quizNextBtn) {
+                quizNextBtn.addEventListener('click', () => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < quizQuestions.length) {
+                        loadQuestion();
+                    } else {
+                        showResults();
+                    }
+                });
+            }
+ 
+ 
+            if (quizRestartBtn) {
+                quizRestartBtn.addEventListener('click', () => {
+                    // 隱藏結果，顯示開始按鈕
+                    if (quizResults) quizResults.classList.add('hidden');
+                    if (startQuizBtn) startQuizBtn.classList.remove('hidden');
+                    
+                    // 清除第一個按鈕的 active 狀態 (如果有的話)
+                    if (currentActiveButton) {
+                        currentActiveButton.classList.remove('btn-active', 'bg-blue-700', 'scale-105', 'shadow-lg');
+                        currentActiveButton.classList.add('bg-blue-500', 'hover:bg-blue-600');
+                        currentActiveButton = null;
+                    }
+                    // 重設內容顯示
+                    if (contentDisplay) {
+                        contentDisplay.innerHTML = '<p class="text-gray-500 text-lg">請點選一個按鈕來查看說明。</p>';
+                    }
+                    
+                    // 清除所有高亮
+                    clearAllHighlightsAndLabels();
+                });
+            }
+ 
+            // --- 配對遊戲程式碼 ---
+            
+            function setupMatchingGame() {
+                if (!matchingTermsContainer || !matchingDefinitionsContainer || !concepts) return;
+ 
+                // 1. 清空容器和勝利訊息
+                matchingTermsContainer.innerHTML = '';
+                matchingDefinitionsContainer.innerHTML = '';
+                if (matchingWinMsg) matchingWinMsg.classList.add('hidden');
+ 
+                // 2. 準備資料
+                // 使用 term 作為 key
+                let terms = concepts.map(c => ({ 
+                    key: c.term, 
+                    text: c.term 
+                }));
+                
+                let definitions = concepts.map(c => ({
+                    key: c.term, // The matching key
+                    // *** 修正：移除 .replace(/<[^>]*>/g, "") 以保留 span.arc ***
+                    text: c.def.replace(/\(讀作.*?\)/g, "") // 移除 (讀作...)
+                           .replace(/。$/, "") // 移除句尾句號
+                           .trim() + '。' // 統一加上句號
+                }));
+ 
+                // 3. 隨機排序
+                shuffleArray(terms);
+                shuffleArray(definitions);
+ 
+                // 4. 建立 DOM
+                terms.forEach(term => {
+                    const termEl = document.createElement('div');
+                    termEl.className = 'matching-term bg-white p-3 rounded-lg shadow border border-gray-300 cursor-grab';
+                    termEl.draggable = true;
+                    termEl.textContent = term.text;
+                    termEl.dataset.key = term.key; // 儲存 key
+                    termEl.addEventListener('dragstart', handleDragStart);
+                    termEl.addEventListener('dragend', handleDragEnd);
+                    matchingTermsContainer.appendChild(termEl);
+                });
+ 
+                definitions.forEach(def => {
+                    const defEl = document.createElement('div');
+                    defEl.className = 'matching-definition bg-gray-50 p-4 rounded-lg border-2 border-dashed border-gray-400 min-h-[60px] flex items-center justify-start';
+                    defEl.innerHTML = def.text; // 請求修改：使用 innerHTML 以便 MathJax 辨識
+                    defEl.dataset.matchKey = def.key; // 儲存對應的 key
+                    defEl.addEventListener('dragover', handleDragOver);
+                    defEl.addEventListener('dragleave', handleDragLeave);
+                    defEl.addEventListener('drop', handleDrop);
+                    matchingDefinitionsContainer.appendChild(defEl);
+                });
+ 
+                // 請求修改：新增 MathJax 渲染呼叫，確保配對區公式能顯示
+                if (window.MathJax) {
+                    window.MathJax.typesetPromise([matchingDefinitionsContainer]);
+                }
+            }
+            
+            // 拖曳事件處理
+            function handleDragStart(e) {
+                // 檢查是否已經配對成功
+                if (e.target.classList.contains('match-correct')) {
+                    e.preventDefault();
+                    return;
+                }
+                e.dataTransfer.setData("text/plain", e.target.dataset.key);
+                e.target.classList.add('dragging');
+            }
+ 
+            function handleDragEnd(e) {
+                e.target.classList.remove('dragging');
+            }
+ 
+            function handleDragOver(e) {
+                e.preventDefault(); // 必須，才能觸發 drop
+                const dropZone = e.currentTarget;
+                if (!dropZone.classList.contains('match-correct')) { // 如果尚未配對成功
+                    dropZone.classList.add('drag-over');
+                }
+            }
+ 
+            function handleDragLeave(e) {
+                e.preventDefault();
+                e.currentTarget.classList.remove('drag-over');
+            }
+ 
+            function handleDrop(e) {
+                e.preventDefault();
+                const dropZone = e.currentTarget;
+                dropZone.classList.remove('drag-over');
+ 
+                // 如果已經配對成功，不執行任何操作
+                if (dropZone.classList.contains('match-correct')) {
+                    return;
+                }
+ 
+                const termKey = e.dataTransfer.getData("text/plain");
+                const defKey = dropZone.dataset.matchKey;
+                const draggedEl = document.querySelector(`#tab-1 .matching-term[data-key="${termKey}"]`);
+ 
+                if (termKey === defKey) {
+                    // --- 配對正確 ---
+                    dropZone.classList.add('match-correct');
+                    if (draggedEl) {
+                        draggedEl.classList.add('match-correct');
+                        draggedEl.draggable = false;
+                        dropZone.innerHTML = ''; // 清空說明文字
+                        dropZone.appendChild(draggedEl); // 將名詞卡片移入
+                    }
+                    checkGameWin();
+                } else {
+                    // --- 配對錯誤 ---
+                    dropZone.classList.add('match-incorrect');
+                    setTimeout(() => {
+                        dropZone.classList.remove('match-incorrect');
+                    }, 500); // 閃爍 0.5 秒
+                }
+            }
+ 
+            // 檢查遊戲是否勝利
+            function checkGameWin() {
+                const correctMatches = document.querySelectorAll('#tab-1 .matching-term.match-correct').length;
+                if (correctMatches === concepts.length) {
+                    if (matchingWinMsg) {
+                        matchingWinMsg.classList.remove('hidden');
+                    }
+                }
+            }
+            
+            // --- 配對遊戲重設按鈕
+            if (matchingRestartBtn) {
+                matchingRestartBtn.addEventListener('click', setupMatchingGame);
+            }
+ 
+            // --- 新增：計算題答案顯示/隱藏功能 ---
+            const toggleAnswerBtns = document.querySelectorAll('#tab-1 .toggle-answer-btn');
+            toggleAnswerBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const answerContent = btn.nextElementSibling; 
+                    
+                    const isHidden = answerContent.classList.contains('hidden');
+                    
+                    if (isHidden) {
+                        answerContent.classList.remove('hidden');
+                        btn.textContent = '隱藏答案';
+                        btn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                        btn.classList.add('bg-yellow-400', 'hover:bg-yellow-500');
+                        // 確保答案中的公式被正確渲染
+                        if (window.MathJax) {
+                           window.MathJax.typesetPromise([answerContent]);
+                        }
+                    } else {
+                        answerContent.classList.add('hidden');
+                        btn.textContent = '顯示答案';
+                        btn.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                        btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
+                    }
+                });
+            });
+ 
+ 
+            // =======================================================
+            // ===== 新增：計算紙 (Canvas) 邏輯 =====
+            // =======================================================
+ 
+            // --- 畫布繪圖輔助函數 ---
+            function initializeCanvas(canvas) {
+                const ctx = canvas.getContext('2d');
+                let isDrawing = false;
+                let lastX = 0;
+                let lastY = 0;
+                
+                // 這個函數將由外部調用 (當畫布顯示時)
+                canvas.resize = function() {
+                    const rect = canvas.getBoundingClientRect();
+                    // 檢查寬高是否真的大於0 (避免隱藏時設定)
+                    if (rect.width > 0 && rect.height > 0) {
+                        canvas.width = rect.width;
+                        canvas.height = rect.height;
+                    }
+                    ctx.strokeStyle = '#333'; // 畫筆顏色 (深灰)
+                    ctx.lineWidth = 2;       // 畫筆寬度
+                    ctx.lineCap = 'round';   // 圓角
+                    ctx.lineJoin = 'round';  // 圓角
+                }
+ 
+                // 初始設定 (可能寬高為0，但先設定好樣式)
+                canvas.resize(); 
+ 
+                function getMousePos(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    return {
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top
+                    };
+                }
+ 
+                function getTouchPos(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    return {
+                        x: e.touches[0].clientX - rect.left,
+                        y: e.touches[0].clientY - rect.top
+                    };
+                }
+ 
+                function startDrawing(e) {
+                    isDrawing = true;
+                    let pos;
+                    if (e.touches) {
+                        // 如果是觸控事件且 canvas.width 還是 0，先 resize
+                        if (canvas.width === 0) canvas.resize();
+                        pos = getTouchPos(e);
+                    } else {
+                        pos = getMousePos(e);
+                    }
+                    [lastX, lastY] = [pos.x, pos.y];
+                }
+ 
+                function draw(e) {
+                    if (!isDrawing) return;
+                    e.preventDefault(); // 防止頁面滾動
+ 
+                    let pos;
+                    if (e.touches) {
+                        pos = getTouchPos(e);
+                    } else {
+                        pos = getMousePos(e);
+                    }
+ 
+                    ctx.beginPath();
+                    ctx.moveTo(lastX, lastY);
+                    ctx.lineTo(pos.x, pos.y);
+                    ctx.stroke();
+                    [lastX, lastY] = [pos.x, pos.y];
+                }
+ 
+                function stopDrawing() {
+                    isDrawing = false;
+                }
+ 
+                // 電腦滑鼠事件
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseout', stopDrawing);
+ 
+                // 行動裝置觸控事件
+                canvas.addEventListener('touchstart', startDrawing, { passive: false });
+                canvas.addEventListener('touchmove', draw, { passive: false });
+                canvas.addEventListener('touchend', stopDrawing);
+            }
+ 
+            // 1. 初始化所有畫布
+            const allCanvases = document.querySelectorAll('#tab-1 .canvas-container canvas');
+            allCanvases.forEach(initializeCanvas);
+ 
+            // 2. 處理「開啟/關閉計算紙」按鈕
+            const toggleCanvasBtns = document.querySelectorAll('#tab-1 .toggle-canvas-btn');
+            toggleCanvasBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // canvas-container 是按鈕的下一個兄弟元素
+                    const canvasContainer = btn.nextElementSibling; 
+                    const canvas = canvasContainer.querySelector('canvas');
+                    const isHidden = canvasContainer.classList.contains('hidden');
+                    
+                    if (isHidden) {
+                        canvasContainer.classList.remove('hidden');
+                        btn.textContent = '關閉計算紙';
+                        btn.classList.remove('bg-indigo-100', 'hover:bg-indigo-200', 'text-indigo-800');
+                        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'text-white');
+                        
+                        // *** 關鍵：在顯示後，呼叫 resize ***
+                        if (canvas && typeof canvas.resize === 'function') {
+                            // 稍微延遲，確保 DOM 渲染完成
+                            setTimeout(() => {
+                                canvas.resize();
+                            }, 50); // 50ms 延遲
+                        }
+                    } else {
+                        canvasContainer.classList.add('hidden');
+                        btn.textContent = '開啟計算紙';
+                        btn.classList.add('bg-indigo-100', 'hover:bg-indigo-200', 'text-indigo-800');
+                        btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'text-white');
+                    }
+                });
+            });
+ 
+            // 3. 處理「清除計算」按鈕
+            const clearCanvasBtns = document.querySelectorAll('#tab-1 .clear-canvas-btn');
+            clearCanvasBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const canvasContainer = btn.parentElement;
+                    const canvas = canvasContainer.querySelector('canvas');
+                    if (canvas) {
+                        const ctx = canvas.getContext('2d');
+                        ctx.clearRect(0, 0, canvas.width, canvas.height); // 清除
+                    }
+                });
+            });
+ 
+ 
+            // --- (結束新增的 Canvas 邏輯) ---
+ 
+ 
+            // --- 頁面載入時的初始設定 ---
+            
+            // 頁面載入時也清除一次高亮 (以防萬一)
+            clearAllHighlightsAndLabels();
+            
+            // 初始設定配對遊戲
+            setupMatchingGame();
+ 
+        });
+    </script>
+</body>
+</html>
+
